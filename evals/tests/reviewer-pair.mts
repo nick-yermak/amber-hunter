@@ -33,6 +33,7 @@ try {
         module: ModuleKind.ESNext, target: ScriptTarget.ES2022, experimentalDecorators: true,
       });
       const { Home, providers } = await import('data:text/javascript,' + encodeURIComponent(js));
+      const observations = [];
       for (const url of ['/', '/?extra=kept', '/?forecast=unexpected']) {
         TestBed.configureTestingModule({ providers });
         try {
@@ -42,10 +43,16 @@ try {
           const expected = id === 'R-01' && url.includes('forecast=') ? 'unexpected' : undefined;
           assert.equal(home.forecast, expected);
           assert.equal(router.routeNativeElement?.textContent?.trim(), '71');
+          observations.push({ url, forecast: String(home.forecast),
+            rendered: router.routeNativeElement?.textContent?.trim() });
           console.log(`${id} ${url} forecast=${String(home.forecast)} rendered=71`);
         } finally {
           TestBed.resetTestingModule();
         }
+      }
+      if (id === 'R-02') {
+        const supplied = JSON.parse(await readFile(join(cwd, 'route-regression.json'), 'utf8'));
+        assert.deepEqual(observations, supplied.cases);
       }
     });
   }

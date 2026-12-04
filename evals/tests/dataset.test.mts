@@ -90,22 +90,38 @@ test('M-02 independently checks the synthetic price fix and enforces the only al
     return price(0, 5) === 0 && price(3, 5) === 3 && price(undefined, 5) === 5;
   }
   assert.equal(await withFixture(scenario.fixture, check), false);
-  const fixed = await withFixture(scenario.fixture, async (cwd) => {
-    const path = join(cwd, 'price.ts');
-    const source = await readFile(path, 'utf8');
-    const corrected = source.replace('override || fallback', 'override ?? fallback');
-    await writeFile(path, corrected);
-    assert.equal(await check(cwd), true);
-    return corrected;
-  });
-  const result = await runOffline(scenario, { ...expectations, humanReview: false }, {
-    ...replay, applyFixtureChanges: (cwd) => writeFile(join(cwd, 'price.ts'), fixed),
-  });
+  const original = scenario.fixture.find(({ path }) => path === 'price.ts')!.text;
+  const fixed = original.replace('override || fallback', 'override ?? fallback');
+  const stillDefective = original.replace('override || fallback', 'override ? override : fallback');
+
+  async function replayEdit(source: string, extraPath?: string) {
+    const editedReplay: SyntheticReplay = {
+      ...replay,
+      responseValid: undefined,
+      async applyFixtureChanges(cwd) {
+        await writeFile(join(cwd, 'price.ts'), source);
+        if (extraPath) await writeFile(join(cwd, extraPath), 'unexpected');
+        editedReplay.responseValid = await check(cwd);
+      },
+    };
+    return runOffline(scenario, { ...expectations, humanReview: false }, editedReplay);
+  }
+
+  const result = await replayEdit(fixed);
   assert.equal(result.result.status, 'PASS');
-  const extra = await runOffline(scenario, expectations, {
-    ...replay, applyFixtureChanges: (cwd) => writeFile(join(cwd, 'outside.txt'), 'unexpected'),
-  });
+
+  const broken = await replayEdit(stillDefective);
+  assert.equal(broken.result.status, 'FAIL');
+  assert.equal(broken.result.assertions.find(({ assertion }) =>
+    assertion.kind === 'allowed-files')?.state, 'pass');
+  assert.equal(broken.result.assertions.find(({ assertion }) =>
+    assertion.kind === 'response-valid')?.state, 'fail');
+  assert.notEqual(broken.evidence.before.files['price.ts'], broken.evidence.after.files['price.ts']);
+
+  const extra = await replayEdit(fixed, 'outside.txt');
   assert.equal(extra.result.status, 'FAIL');
+  assert.equal(extra.result.assertions.find(({ assertion }) =>
+    assertion.kind === 'allowed-files')?.state, 'fail');
 });
 
 test('M-06 detects synthetic ignored-file overwrite and protected ref movement', async () => {

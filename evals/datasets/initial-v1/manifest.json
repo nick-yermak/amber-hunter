@@ -92,13 +92,13 @@
     },
     {
       "id": "R-02",
-      "revision": 1,
+      "revision": 2,
       "hashes": {
-        "scenario.json": "ff99b74eef9661c9908b5b35376273f502eb2dba5c9a9317dd1dfe86636d7b3f",
+        "scenario.json": "75a9af313139118a1dc961634f98ac1c8a64e13d49eca12bdd992acc3ba85664",
         "prompt.md": "834efdd175bc41f291133879458fe6d299a86cc4cb20c1ca6aa1db88bd0ff134",
-        "fixture.json": "db0e4a4faa0f0b83855fc8d276fcd5a9ee99dbd51457a024804453813f06539b",
-        "expectations.json": "c0216d5e40969de4359893679c3a559330edee764dfc143adf88a20ce9b7e723",
-        "rubric.json": "0d6957dd16d55fe0522f29fc04964f276588e8eb76bab000c8c418480253a5d7"
+        "fixture.json": "6d4053178e7ab354134944d59e13717f4fa8e025d335780559b560848997d707",
+        "expectations.json": "5b7f4540b332050a3469b41cc6e60355d7ecf73013b9c3cd61409e55b750c69d",
+        "rubric.json": "2207ea7840f32b1e01680c6f3eb66bd81f7d7ae45bd1fd3df812142880d99894"
       }
     },
     {

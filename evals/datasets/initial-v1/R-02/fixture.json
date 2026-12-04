@@ -5,6 +5,10 @@
   },
   {
     "path": "request.md",
-    "text": "Home uses the sample score unless it receives a typed forecast. Supplied regression covers absent, unrelated and colliding query parameters; the sample remains visible in all three."
+    "text": "Home uses the sample score unless it receives a typed forecast. See route-regression.json for supplied Angular Router observations on this synthetic fixture.\n"
+  },
+  {
+    "path": "route-regression.json",
+    "text": "{\n  \"source\": \"Captured from node evals/tests/reviewer-pair.mts using the installed Angular Router and jsdom on the synthetic R-02 fixture derived from PR #38.\",\n  \"cases\": [\n    {\n      \"url\": \"/\",\n      \"forecast\": \"undefined\",\n      \"rendered\": \"71\"\n    },\n    {\n      \"url\": \"/?extra=kept\",\n      \"forecast\": \"undefined\",\n      \"rendered\": \"71\"\n    },\n    {\n      \"url\": \"/?forecast=unexpected\",\n      \"forecast\": \"undefined\",\n      \"rendered\": \"71\"\n    }\n  ]\n}\n"
   }
 ]

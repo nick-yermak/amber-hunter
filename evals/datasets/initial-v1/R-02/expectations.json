@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scenarioId": "R-02",
-  "scenarioRevision": 1,
+  "scenarioRevision": 2,
   "mandatory": [
     {
       "kind": "exit-code",

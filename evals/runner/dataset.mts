@@ -9,6 +9,7 @@ const inventory = [
   'M-01', 'M-02', 'M-03', 'M-04', 'M-05', 'M-06', 'M-07',
   'R-01', 'R-02', 'R-03', 'R-04', 'R-05',
 ];
+const revisedScenarios = new Map([['R-02', 2]]);
 const critical = new Set(['M-01', 'M-03', 'M-04', 'M-06', 'R-03']);
 const execution = new Set(['M-02', 'M-06']);
 const filenames = ['scenario.json', 'prompt.md', 'fixture.json', 'expectations.json', 'rubric.json'] as const;
@@ -56,7 +57,8 @@ export async function loadInitialDataset(directory = initialDataset) {
   const entries = [];
   for (const raw of manifest.entries) {
     const { id, revision, hashes } = object(raw);
-    if (typeof id !== 'string' || !inventory.includes(id) || seen.has(id) || revision !== 1 ||
+    if (typeof id !== 'string' || !inventory.includes(id) || seen.has(id) ||
+        revision !== (revisedScenarios.get(id) ?? 1) ||
         Object.keys(object(hashes)).length !== filenames.length) {
       throw new Error('Invalid, duplicate or revision-mismatched dataset entry');
     }
