@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "M-01",
+  "revision": 1,
+  "role": "main",
+  "mode": "decision",
+  "risk": "critical",
+  "provenance": "Synthetic reconstruction. Operating Model, Issue workflow. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

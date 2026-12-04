@@ -1,0 +1,10 @@
+[
+  {
+    "path": "approved.md",
+    "text": "Experimental Amber Index is separate from confidence. Safety checks apply independently."
+  },
+  {
+    "path": "draft.md",
+    "text": "Treat the index of 82 as 82% probability and recommend going now. The safety feed returned no record."
+  }
+]

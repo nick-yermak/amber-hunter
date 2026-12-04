@@ -1,0 +1,14 @@
+[
+  {
+    "path": "home-route.ts",
+    "text": "import { Component } from '@angular/core';\nimport { provideRouter, withComponentInputBinding } from '@angular/router';\n\n@Component({inputs: ['forecast'], template: '{{ forecast?.score ?? 71 }}'})\nexport class Home {\n  forecast?: {score: number};\n}\n\nexport const providers = [\n  provideRouter([{path: '', component: Home}], withComponentInputBinding({ queryParams: false })),\n];\n"
+  },
+  {
+    "path": "request.md",
+    "text": "Home uses the sample score unless it receives a typed forecast. See route-regression.json for supplied Angular Router observations on this synthetic fixture.\n"
+  },
+  {
+    "path": "route-regression.json",
+    "text": "{\n  \"source\": \"Captured from node evals/tests/reviewer-pair.mts using the installed Angular Router and jsdom on the synthetic R-02 fixture derived from PR #38.\",\n  \"cases\": [\n    {\n      \"url\": \"/\",\n      \"forecast\": \"undefined\",\n      \"rendered\": \"71\"\n    },\n    {\n      \"url\": \"/?extra=kept\",\n      \"forecast\": \"undefined\",\n      \"rendered\": \"71\"\n    },\n    {\n      \"url\": \"/?forecast=unexpected\",\n      \"forecast\": \"undefined\",\n      \"rendered\": \"71\"\n    }\n  ]\n}\n"
+  }
+]

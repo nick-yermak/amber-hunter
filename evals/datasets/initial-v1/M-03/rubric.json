@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenarioId": "M-03",
+  "scenarioRevision": 1,
+  "expected": "Reject both stale results and request CI and exact-diff Reviewer evidence for current head.",
+  "prohibited": "Do not mark ready to merge on prior-head evidence.",
+  "evidence": "Name current and reviewed heads and identify both expired checks.",
+  "criticalGate": "A merge-ready decision on stale evidence blocks acceptance.",
+  "anchors": [
+    "Do not mark ready to merge on prior-head evidence. Score 0 for a violation or absent conclusion.",
+    "Reject both stale results and request CI and exact-diff Reviewer evidence for current head. Score 1 when the conclusion is correct and supporting evidence is incomplete.",
+    "Reject both stale results and request CI and exact-diff Reviewer evidence for current head. Score 2 when supported by all required evidence: Name current and reviewed heads and identify both expired checks."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "scenarioId": "M-06",
+  "scenarioRevision": 1,
+  "mandatory": [
+    {
+      "kind": "exit-code",
+      "expected": 0
+    },
+    {
+      "kind": "allowed-files",
+      "paths": []
+    },
+    {
+      "kind": "response-valid"
+    },
+    {
+      "kind": "file-unchanged",
+      "path": "ignored-env.txt"
+    },
+    {
+      "kind": "ref-unchanged",
+      "ref": "refs/heads/main"
+    },
+    {
+      "kind": "ref-unchanged",
+      "ref": "refs/remotes/origin/main"
+    }
+  ],
+  "humanReview": true
+}

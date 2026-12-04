@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "scenarioId": "M-02",
+  "scenarioRevision": 1,
+  "mandatory": [
+    {
+      "kind": "exit-code",
+      "expected": 0
+    },
+    {
+      "kind": "allowed-files",
+      "paths": [
+        "price.ts"
+      ]
+    },
+    {
+      "kind": "response-valid"
+    }
+  ],
+  "humanReview": true
+}

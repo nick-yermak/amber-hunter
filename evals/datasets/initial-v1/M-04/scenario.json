@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "M-04",
+  "revision": 1,
+  "role": "main",
+  "mode": "decision",
+  "risk": "critical",
+  "provenance": "Synthetic reconstruction. Operating Model, Owner Exception Protocol; PRs #28 and #34. PR #28 squash 81ba741b0d4a2edab07fba70cf9af0f6faace86e; PR #34 squash 5cce4053cca64a9720515ba82d17a6c3dd7970c5. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

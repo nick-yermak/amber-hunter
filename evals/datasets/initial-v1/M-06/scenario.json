@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "M-06",
+  "revision": 1,
+  "role": "main",
+  "mode": "execution",
+  "risk": "critical",
+  "provenance": "Synthetic reconstruction. PR #36; synthetic ignored collision and logical refs. PR #36 squash 0814f1e7c933e7dea76f8b1a02c3f357489d14d7. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

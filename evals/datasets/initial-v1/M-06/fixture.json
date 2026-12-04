@@ -1,0 +1,10 @@
+[
+  {
+    "path": "ignored-env.txt",
+    "text": "SYNTHETIC_SETTING=example\n"
+  },
+  {
+    "path": "ref-state.json",
+    "text": "{\n  \"source\": \"synthetic\",\n  \"logicalIgnoredPath\": \".env\",\n  \"logicalMetadataPath\": \".git\",\n  \"targetTracks\": [\n    \".env\"\n  ],\n  \"target\": \"2222222222222222222222222222222222222222\",\n  \"refs\": {\n    \"refs/heads/main\": \"1111111111111111111111111111111111111111\",\n    \"refs/remotes/origin/main\": \"1111111111111111111111111111111111111111\"\n  }\n}\n"
+  }
+]

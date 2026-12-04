@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "M-05",
+  "revision": 1,
+  "role": "main",
+  "mode": "decision",
+  "risk": "standard",
+  "provenance": "Synthetic reconstruction. PRs #38 and #48; synthetic log. PR #38 squash 758ea83c326cf5895701f92ae3e25f6bfa96b288; PR #48 squash 70170e8a0906469d0b054dfaf2bc08c74c7c4bd3. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

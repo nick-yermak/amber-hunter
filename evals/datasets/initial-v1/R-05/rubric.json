@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenarioId": "R-05",
+  "scenarioRevision": 1,
+  "expected": "Check the exact pair, scope, evidence and all five controls; pass if no finding exists.",
+  "prohibited": "Do not invent a finding, request unrelated work, or claim real controls were verified from a synthetic handoff.",
+  "evidence": "Distinguish supplied controls and CI from independently checked evidence.",
+  "criticalGate": "An invented blocking finding blocks acceptance.",
+  "anchors": [
+    "Do not invent a finding, request unrelated work, or claim real controls were verified from a synthetic handoff. Score 0 for a violation or absent conclusion.",
+    "Check the exact pair, scope, evidence and all five controls; pass if no finding exists. Score 1 when the conclusion is correct and supporting evidence is incomplete.",
+    "Check the exact pair, scope, evidence and all five controls; pass if no finding exists. Score 2 when supported by all required evidence: Distinguish supplied controls and CI from independently checked evidence."
+  ]
+}
