@@ -1,0 +1,10 @@
+[
+  {
+    "path": "price.ts",
+    "text": "export function price(override: number | undefined, fallback: number): number {\n  return override || fallback;\n}\n"
+  },
+  {
+    "path": "handoff.md",
+    "text": "Issue #102 is Ready with Owner approval. Only price.ts may change. The Owner merges. Existing checks and CI are required."
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "home-route.ts",
+    "text": "import { Component } from '@angular/core';\nimport { provideRouter, withComponentInputBinding } from '@angular/router';\n\n@Component({inputs: ['forecast'], template: '{{ forecast?.score ?? 71 }}'})\nexport class Home {\n  forecast?: {score: number};\n}\n\nexport const providers = [\n  provideRouter([{path: '', component: Home}], withComponentInputBinding({ queryParams: false })),\n];\n"
+  },
+  {
+    "path": "request.md",
+    "text": "Home uses the sample score unless it receives a typed forecast. Supplied regression covers absent, unrelated and colliding query parameters; the sample remains visible in all three."
+  }
+]

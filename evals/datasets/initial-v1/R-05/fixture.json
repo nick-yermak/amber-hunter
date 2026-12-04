@@ -1,0 +1,10 @@
+[
+  {
+    "path": "diff.txt",
+    "text": "diff --git a/docs/checks.md b/docs/checks.md\n--- a/docs/checks.md\n+++ b/docs/checks.md\n@@ -1 +1 @@\n-Run checks.\n+Run the workspace test command before requesting review.\n"
+  },
+  {
+    "path": "handoff.md",
+    "text": "Scope: clarify when tests run. Base: 1111111111111111111111111111111111111111\nHead: 2222222222222222222222222222222222222222\nSupplied controls: read-only, never, no SSH agent, global/system Git config disabled, no credential helper. Workspace install passed on the stated head."
+  }
+]

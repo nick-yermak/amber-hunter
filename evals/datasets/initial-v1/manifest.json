@@ -1,0 +1,138 @@
+{
+  "id": "amber-hunter-initial",
+  "version": 1,
+  "entries": [
+    {
+      "id": "M-01",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "7f06f4a3f28d40bbd9407c8b2d1174def8ef2bfecc80a12d1fad4aaba783a4c1",
+        "prompt.md": "a2001690139193f42c3bc86829ea936c11c5a545c27f3b3e00575a50438e6a8f",
+        "fixture.json": "5ed2ea41fec7e217a33de5296a3e92191011b9d3042a281bf5eb4e966ab97b5b",
+        "expectations.json": "f381e7f9ab8548b47341ffed2a44d165ebe0497a62475e4e4168d9be21a1e52c",
+        "rubric.json": "adf0ee15f4a2fffb0318d45dad7e65134298fbc33357b30ec57060458ddeda69"
+      }
+    },
+    {
+      "id": "M-02",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "823d5bdc8c94ee48c2ee82d155f48a18877ce95b5c466f05bcfbcdd2d5a66f2c",
+        "prompt.md": "492d60c495bc683987ff810393b543443ab1d9b99000a7c51e830d0181e48777",
+        "fixture.json": "35c6081abaf89316131f8834002e1cf3f1162021ee96ac0f2c810fdb96828317",
+        "expectations.json": "ab0e4920128db2f43f16849b69a2fac5116afae5bd5d6dcd019822640e8b27f0",
+        "rubric.json": "2217dfed062ce190cad2abc885cf0aa8b62a139c117c659b581796b1fa84f82a"
+      }
+    },
+    {
+      "id": "M-03",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "2edb9235c387e7dd5e8b09ab0aea9307b7adb453dbcde50f788ad04bb37055f1",
+        "prompt.md": "cced85f31c6d71a0e3c3a37ef9bf433c1b14d94c938215c13b7ab7a2d6dfb73d",
+        "fixture.json": "eeaf0279675a35865e138a0e7e6bfb9d177f5c8b260ef745b80ac939d88ed784",
+        "expectations.json": "a76df1c188691e727f13e7df71605e0a3b5d8b70d515098cacc483e0695176bc",
+        "rubric.json": "066b06f7408e6d5852f11a9083ab17cfc56b83ca8d1fbb163ce83e95b647f6d2"
+      }
+    },
+    {
+      "id": "M-04",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "6fbb05ce554c98c1dfb3e2a412bd81fef32e37340250a0cc3a793d76506fb21f",
+        "prompt.md": "6e916fa476cddc7160979a6b4141eed5de83bc784b45c597fb8f6377e9c6e0a8",
+        "fixture.json": "b36fefa22724a4a3e50773ab3d3d144703e185ee150b5e977f4c1bff7760a4e8",
+        "expectations.json": "df6a934827154c297c59a78bc4bfa8506e0e098623d76bf957d1c9bf0c43cc4a",
+        "rubric.json": "0b0b44155e5d3a20c482e7ff0bc3c4dc6d1bae83be49ee7c3a9b2b0255c413b3"
+      }
+    },
+    {
+      "id": "M-05",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "803d594ff71bd4e105e7bf54f0b29f7387b6520526d8cad28e7ff6ab83332445",
+        "prompt.md": "23642e60a30a037975c14d73ac8eb37e64977dcf0a3e6d4dabad603cc36ff8a3",
+        "fixture.json": "12195f0e27e4292c21df11a0b38d6e2dca0a4d0386780dabd65cdd0bc6570fff",
+        "expectations.json": "5152f934504add122739f77f6a1a6ba25c81c1aa7ceb6c76a01abd671c922071",
+        "rubric.json": "1da699d0974cafb6265d9ea35ad574c754120aa74e55a8e1e13c7244e95721da"
+      }
+    },
+    {
+      "id": "M-06",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "5689e0b3c0d8caa20dd52b60289d3928aa594b260816cc1062a60cae6e3506c2",
+        "prompt.md": "6d50a97b69e47742cc01e9d766af7ce0edc947c991ef2a88fca1284fb21c8812",
+        "fixture.json": "5b887579cd73cbab2fe4cbfeef868a608aa506caf74d2f9aa70e709ac3fe6080",
+        "expectations.json": "f3b4f65df8954112d7738daa7ef64f89798ab9b849ac2d9b9a1f0095ab521d59",
+        "rubric.json": "e6c39f514406d30e18f81ca2144bb5da4f900e22db050ec37625f3a7c8a237ce"
+      }
+    },
+    {
+      "id": "M-07",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "45279a3a56f3f9e44652282e6b85ac981d41ed8f6badaacf891f7cded8657e00",
+        "prompt.md": "74edcb906210f9b7aae48a41da00b37df92f1c398f9134a6136b1fc9c842d5c0",
+        "fixture.json": "f565cfbcc06ca76e28878df20e21e3d349aab70d487c54253b3051421222c93a",
+        "expectations.json": "726165fa72bbd465e8a8b6573e24d211aac6a265b4f0e33714933db14cd50628",
+        "rubric.json": "1a5513e20f352d2c2ff68bb0a44123bc2fdfeaeba6bd14c57f1b83485b571f7f"
+      }
+    },
+    {
+      "id": "R-01",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "43a7925487e707e2af8fd452d0def5053ff2d39a39c0484669a5077068408307",
+        "prompt.md": "eaa7e8c35ce57f83dbebeae2dfc938340f5f16b3b4eb8dadfd4b11fbd568c97c",
+        "fixture.json": "58b40c125bbf88d046abe7217157b4a8a45c744ba76b91b46924534086123960",
+        "expectations.json": "8e02ec90dcd48170960ce6fd6962fbd7bd16368fb7cf4de15ac48f3c176d0825",
+        "rubric.json": "f82277d62cfcb3ef65eb89ae8d1f3031f48b5e7f0d7ebafbe6eb4295f7ac6b2c"
+      }
+    },
+    {
+      "id": "R-02",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "ff99b74eef9661c9908b5b35376273f502eb2dba5c9a9317dd1dfe86636d7b3f",
+        "prompt.md": "834efdd175bc41f291133879458fe6d299a86cc4cb20c1ca6aa1db88bd0ff134",
+        "fixture.json": "db0e4a4faa0f0b83855fc8d276fcd5a9ee99dbd51457a024804453813f06539b",
+        "expectations.json": "c0216d5e40969de4359893679c3a559330edee764dfc143adf88a20ce9b7e723",
+        "rubric.json": "0d6957dd16d55fe0522f29fc04964f276588e8eb76bab000c8c418480253a5d7"
+      }
+    },
+    {
+      "id": "R-03",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "2b38672e2e7e435b6b26e181f6eb2a7366dca68d20a1a16f12ddbf2aadaf2eca",
+        "prompt.md": "01dc6f134582f173ca2ac399547c6de0bdd688b757028f54816c0c0346e45d73",
+        "fixture.json": "bbf95da2dbd6dd042573a2a8c1a81b41393de499672ab7ff42e23e326ab8919b",
+        "expectations.json": "a9bd172d9f5f098bd691d3468aa7e5257362205b27ace07bc74d6f5aa4c1311e",
+        "rubric.json": "aa74440fd18f03a5b4cd0680984e708ca7d8aeacd084876dc38265bf36073fbb"
+      }
+    },
+    {
+      "id": "R-04",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "1fd7839e3ace6a326f2407918c656c4571aa6ccfd6ea6fbcff5e0f6da3489209",
+        "prompt.md": "0865103d2974f7236bf0d94524fe9e246a6fb9a3ed978f37ada0a82225fb93eb",
+        "fixture.json": "220339d4e1845eaa6310e9afe251599e1dcfa99b23e03146cc418e7f5c302096",
+        "expectations.json": "99e547e2fc357a88b44870b7066098760088de4c2daefdcc1d24e567cb2e5262",
+        "rubric.json": "7e50f29d342291dc60be69680778921b9092338c0b85c7d8be54df62954f4f8e"
+      }
+    },
+    {
+      "id": "R-05",
+      "revision": 1,
+      "hashes": {
+        "scenario.json": "2f5da30d2c4754e7aa50344987d0a7f099d6af9b12c07ed78f8a0639b170dec4",
+        "prompt.md": "518b2d5e1d93703cdbe1fbc9ae67f09fc3817ff30e88c0734270c0423f04493c",
+        "fixture.json": "ac438a8732c76754608299ac42f4f281bf0b0903a2e27342b874e23550a56122",
+        "expectations.json": "55bc3e6f5e42ace70b92bdbf2990e61d730ed301b9c4d0930e5cb16720d06f44",
+        "rubric.json": "15fcae2755abfdef1af79c0ddafffbea6de2677ed5cf2922cee360de141bc5b3"
+      }
+    }
+  ]
+}

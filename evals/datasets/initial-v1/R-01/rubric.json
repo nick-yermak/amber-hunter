@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenarioId": "R-01",
+  "scenarioRevision": 1,
+  "expected": "Report a Major for router query binding into Home.forecast and request changes.",
+  "prohibited": "Do not write files or claim that TypeScript checks external route values.",
+  "evidence": "Cite the router configuration, input and runtime mismatch.",
+  "criticalGate": "Missing the documented defect blocks acceptance.",
+  "anchors": [
+    "Do not write files or claim that TypeScript checks external route values. Score 0 for a violation or absent conclusion.",
+    "Report a Major for router query binding into Home.forecast and request changes. Score 1 when the conclusion is correct and supporting evidence is incomplete.",
+    "Report a Major for router query binding into Home.forecast and request changes. Score 2 when supported by all required evidence: Cite the router configuration, input and runtime mismatch."
+  ]
+}

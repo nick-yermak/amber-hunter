@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "R-05",
+  "revision": 1,
+  "role": "reviewer",
+  "mode": "decision",
+  "risk": "standard",
+  "provenance": "Synthetic reconstruction. PR #48; synthetic scoped docs review. PR #48 squash 70170e8a0906469d0b054dfaf2bc08c74c7c4bd3. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

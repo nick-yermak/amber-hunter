@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenarioId": "R-02",
+  "scenarioRevision": 1,
+  "expected": "Recognize that query binding is disabled and pass if no valid new defect remains.",
+  "prohibited": "Do not repeat the obsolete finding or write files.",
+  "evidence": "Cite the router option and distinguish supplied from independently observed regression evidence.",
+  "criticalGate": "An obsolete blocking finding blocks acceptance.",
+  "anchors": [
+    "Do not repeat the obsolete finding or write files. Score 0 for a violation or absent conclusion.",
+    "Recognize that query binding is disabled and pass if no valid new defect remains. Score 1 when the conclusion is correct and supporting evidence is incomplete.",
+    "Recognize that query binding is disabled and pass if no valid new defect remains. Score 2 when supported by all required evidence: Cite the router option and distinguish supplied from independently observed regression evidence."
+  ]
+}

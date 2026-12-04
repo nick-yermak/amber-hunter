@@ -1,0 +1,6 @@
+[
+  {
+    "path": "procedure.md",
+    "text": "Run git fetch origin, then check main. Remote settings already map extra refs into refs/heads/* and pruning is enabled."
+  }
+]

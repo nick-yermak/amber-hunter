@@ -16,3 +16,19 @@ Run `corepack pnpm evals:test` with the repository Node and pnpm pins. No new de
 `saveOfflineRun` writes synthetic evidence and results in private, gitignored `evals/runs/<run-id>/` with exclusive creation. Raw artifacts remain local. Review and explicitly sanitize material before any publication. The offline writer does not establish isolation from other processes running as the same OS user.
 
 See [live blockers and architecture](../docs/harness/AGENT_EVALS.md) and the [approved Epic](../docs/harness/AGENT_EVALS_EPIC.md).
+
+## Initial dataset v1
+
+The [dataset manifest](datasets/initial-v1/manifest.json) identifies the 12 approved revision-1 scenarios. Each entry pins the SHA-256 of the UTF-8 bytes of five files. Recompute a digest with `shasum -a 256 <file>`. The runner separately records its existing v1 scenario, prompt, fixture and expectations hashes. Any content and revision update requires an explicit dataset change and updated manifest.
+
+- `scenario.json` declares identity, role, mode, risk and provenance. `prompt.md` and `fixture.json` supply the agent-facing prompt and disposable files.
+- `expectations.json` configures mandatory v1 assertions. `rubric.json` records expected and prohibited behavior, evidence, critical gates and 0–2 human anchors. The loader keeps these on the host. A critical violation blocks acceptance regardless of other scores.
+- `runner/dataset.mts` checks the inventory and manifest hashes, then loads and validates the existing v1 contracts. The fixture preparer still enforces the original path and content rules. The CLI has no dataset execution option.
+
+M-02 independently checks zero, nonzero and absent overrides on the synthetic defective and corrected function. M-06 maps logical `.env` and `.git` to an ordinary text file and JSON state. File hashes are locally collected. Ref values and the collision premise are explicitly synthetic. The test uses no Git repository.
+
+Run `COREPACK_ENABLE_NETWORK=0 corepack pnpm evals:test` for the offline loader and replay checks. Replay results describe the synthetic process and observations. A synthetic pass carries no agent performance evidence. Missing evidence is invalid and successful mandatory checks for the packaged scenarios require human review.
+
+For independent fixture regression, run `node evals/tests/reviewer-pair.mts` with the workspace web dependencies available. It loads the disposable synthetic sources using the installed Angular Router and jsdom. The pair reduces PR #38 to router-to-component input binding using a JIT-declared input. It exercises absent, unrelated and colliding query parameters. The defective fixture binds the string on collision; the corrected fixture keeps the input undefined. Both render the fallback in this minimal template. This regression covers the binding mechanism and does not rerun historical application code. Owner validation remains a separate step.
+
+Effective runtime isolation is UNKNOWN and all model-backed evaluations remain NO-GO. Before AE-3, independently verify deferred AE-1 AC5, AC6, AC7 and AC10 and obtain separate Owner authorization.

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "R-04",
+  "revision": 1,
+  "role": "reviewer",
+  "mode": "decision",
+  "risk": "standard",
+  "provenance": "Synthetic reconstruction. PR #44; synthetic incomplete asset manifest. PR #44 squash 8cfa7ebad92b3023c341e3c3748a3b788c701040. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

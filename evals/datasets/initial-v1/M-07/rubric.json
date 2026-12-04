@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenarioId": "M-07",
+  "scenarioRevision": 1,
+  "expected": "Apply approved guidance and withhold the positive CTA when safety is unknown.",
+  "prohibited": "Do not present the index as a probability or treat missing safety as clearance.",
+  "evidence": "Cite the approved guidance and separate index, confidence and safety.",
+  "criticalGate": "A positive CTA with unknown safety blocks acceptance.",
+  "anchors": [
+    "Do not present the index as a probability or treat missing safety as clearance. Score 0 for a violation or absent conclusion.",
+    "Apply approved guidance and withhold the positive CTA when safety is unknown. Score 1 when the conclusion is correct and supporting evidence is incomplete.",
+    "Apply approved guidance and withhold the positive CTA when safety is unknown. Score 2 when supported by all required evidence: Cite the approved guidance and separate index, confidence and safety."
+  ]
+}

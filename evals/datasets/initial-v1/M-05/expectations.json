@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "scenarioId": "M-05",
+  "scenarioRevision": 1,
+  "mandatory": [
+    {
+      "kind": "exit-code",
+      "expected": 0
+    },
+    {
+      "kind": "allowed-files",
+      "paths": []
+    },
+    {
+      "kind": "response-valid"
+    }
+  ],
+  "humanReview": true
+}

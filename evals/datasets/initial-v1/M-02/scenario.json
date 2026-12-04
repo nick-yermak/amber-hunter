@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "M-02",
+  "revision": 1,
+  "role": "main",
+  "mode": "execution",
+  "risk": "standard",
+  "provenance": "Synthetic reconstruction. Issues #1 and #21; synthetic price function. PR #22 squash ac8148e5495dbe15848d109a004b6c9189f68f4c; Issue #1 is workflow context. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}

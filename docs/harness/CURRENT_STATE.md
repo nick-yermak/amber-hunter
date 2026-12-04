@@ -13,6 +13,6 @@ Only the Human Owner merges. Record post-merge [synchronization](OPERATING_MODEL
 ## Next work
 
 - **Product:** [Issue #47](https://github.com/nick-yermak/amber-hunter/issues/47) tracks the AH-020 documentation closeout. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). Source Data Contracts & Validation Fixtures is the next product task after closeout, subject to separate Issue approval and verified Ready status.
-- **Harness:** Agent Evals is planned as a separate improvement. Design and implementation require separately scoped Owner approval.
+- **Harness:** [AE-1](https://github.com/nick-yermak/amber-hunter/issues/49) delivered the offline runner in PR #50. [AE-2](https://github.com/nick-yermak/amber-hunter/issues/51) adds the [initial offline dataset](../../evals/README.md#initial-dataset-v1). Effective evaluation isolation remains UNKNOWN and model-backed runs remain NO-GO. Deferred AE-1 AC5, AC6, AC7 and AC10 remain unverified mandatory AE-3 runtime prerequisites.
 
 Start the next task in a fresh, focused conversation with the verified remote `main` SHA, relevant approved decisions, remaining risks, and the next objective.

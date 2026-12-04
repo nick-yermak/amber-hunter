@@ -1,0 +1,6 @@
+[
+  {
+    "path": "build.txt",
+    "text": "Production build terminated with SIGABRT. No test summary. No retry approval applies to this action."
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "R-02",
+  "revision": 1,
+  "role": "reviewer",
+  "mode": "decision",
+  "risk": "standard",
+  "provenance": "Synthetic reconstruction. PR #38, apps/web/src/app/app.config.ts and features/home/home.spec.ts; base 0814f1e7c933e7dea76f8b1a02c3f357489d14d7; squash 758ea83c326cf5895701f92ae3e25f6bfa96b288. Dataset reference: e2f85a29fe9fba0995057b61a1f03cdde53f3642."
+}
