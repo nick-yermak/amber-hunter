@@ -1,10 +1,10 @@
 # Amber Hunter — Project State
 
-**Version:** 1.6
+**Version:** 1.7
 
-**Updated:** 2026-11-24
+**Updated:** 2026-12-08
 
-**Status:** Implementation through AH-019 is merged. AH-020 weather and marine feasibility research is complete. [Issue #47](https://github.com/nick-yermak/amber-hunter/issues/47) tracks the repository documentation closeout.
+**Status:** Product implementation through AH-019 is merged. AH-020 weather and marine feasibility research and [documentation closeout #47](https://github.com/nick-yermak/amber-hunter/issues/47) are complete. AE-1 and AE-2 are complete as offline deliveries. The [AE-3 investigation](../harness/AE3_INVESTIGATION_REPORT.md) concluded, and the Owner deferred model-backed diagnostics and baseline execution under AE3-D5.
 
 ## Project mission
 Build a polished, public, free-to-use portfolio and learning application for finding favorable amber-hunting conditions on Poland's Baltic coast. Demonstrate Angular, geospatial engineering, data processing, explainable forecasts, quality engineering, and a pragmatic Codex-based AI development harness. Commercial competition and monetization are not primary objectives.
@@ -32,6 +32,10 @@ Build a polished, public, free-to-use portfolio and learning application for fin
 | Content | Amber Academy static articles for MVP; CMS later |
 
 ## Verified remote baseline
+
+Before AE-3 documentation closeout implementation, local and remote `main` matched at `8f3d59c850d8bdeb44361f731bf489cda2ca25cb`. This includes the AE-1 offline runner ([#49](https://github.com/nick-yermak/amber-hunter/issues/49), [PR #50](https://github.com/nick-yermak/amber-hunter/pull/50)) and AE-2 dataset ([#51](https://github.com/nick-yermak/amber-hunter/issues/51), [PR #52](https://github.com/nick-yermak/amber-hunter/pull/52)).
+
+### Historical baseline through AH-019
 
 At the start of [Issue #45](https://github.com/nick-yermak/amber-hunter/issues/45) on 2026-11-24, GitHub reported `8cfa7ebad92b3023c341e3c3748a3b788c701040` as the tip of remote `main`. GitHub confirmed that each Issue below was closed as Completed and each PR was merged into `main`.
 
@@ -85,7 +89,7 @@ GitHub reported the remote head refs for PRs #36, #38, #40, #42, and #44 absent 
 
 ## Next product objective
 
-AH-020 weather and marine feasibility research is complete. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the Owner-approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). Source and runtime acceptance remain pending. See [Current Operational State](../harness/CURRENT_STATE.md) for the next task handoff.
+AH-020 weather and marine feasibility research is complete. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the Owner-approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). Source and runtime acceptance remain pending. FDF-1 — Source Data Contracts & Validation Fixtures is next, subject to separate Owner scope approval and verified Ready status. Live agent evaluations are outside MVP release prerequisites. See [Current Operational State](../harness/CURRENT_STATE.md) for the next task handoff.
 
 ## Documentation rules
 

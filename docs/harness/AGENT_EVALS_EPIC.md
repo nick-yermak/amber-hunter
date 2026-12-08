@@ -8,7 +8,9 @@ Evaluate Main and Reviewer instruction following, scope, permissions, verificati
 2. AE-2 — Initial Evaluation Dataset prepares the 12 approved scenarios, including paired Reviewer inputs and human-adjudicated expectations.
 3. AE-3 — Baseline Execution & Regression Policy requires verified isolation, fixed role profiles, separate Owner execution authorization and an agreed usage budget. The Owner decides whether to accept the recorded baseline.
 
-All three use separate PRs, verified Ready status and human merge under [Controlled Autonomy v1.1](OPERATING_MODEL.md#issue-workflow). Priority is P1 and Area is Harness in [M4](https://github.com/nick-yermak/amber-hunter/milestone/4). The existing Forecast Data Foundation sequence is unaffected.
+AE-1 and [AE-2](https://github.com/nick-yermak/amber-hunter/issues/51) are completed as offline deliveries. The [AE-3 investigation](AE3_INVESTIGATION_REPORT.md) concluded under Owner-approved AE3-D5 on 2026-12-08. Model-backed diagnostics and baseline execution are deferred. The baseline is at 0 of 22 planned runs with no Owner acceptance. The execution requirements above remain in force for any future resumption.
+
+Each implementation Issue follows separate PRs, verified Ready status and human merge under [Controlled Autonomy v1.1](OPERATING_MODEL.md#issue-workflow). Priority is P1 and Area is Harness in [M4](https://github.com/nick-yermak/amber-hunter/milestone/4). The existing Forecast Data Foundation sequence is unaffected.
 
 ## Approved decisions
 

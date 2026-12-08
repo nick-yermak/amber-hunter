@@ -10,9 +10,13 @@ Apply the [Issue workflow](OPERATING_MODEL.md#issue-workflow) and [Permission Ma
 
 Only the Human Owner merges. Record post-merge [synchronization](OPERATING_MODEL.md#post-merge-synchronization) and remote head verification separately. Optional [housekeeping](OPERATING_MODEL.md#post-merge-cleanup) can be deferred. Reviewer remote-write isolation and Codex Desktop activation of Angular CLI MCP remain unverified.
 
+## AE-3 closeout baseline
+
+The documentation closeout verified local and remote `main` at `8f3d59c850d8bdeb44361f731bf489cda2ca25cb` before implementation. This commit includes the AE-2 dataset.
+
 ## Next work
 
-- **Product:** [Issue #47](https://github.com/nick-yermak/amber-hunter/issues/47) tracks the AH-020 documentation closeout. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). Source Data Contracts & Validation Fixtures is the next product task after closeout, subject to separate Issue approval and verified Ready status.
-- **Harness:** [AE-1](https://github.com/nick-yermak/amber-hunter/issues/49) delivered the offline runner in PR #50. [AE-2](https://github.com/nick-yermak/amber-hunter/issues/51) adds the [initial offline dataset](../../evals/README.md#initial-dataset-v1). Effective evaluation isolation remains UNKNOWN and model-backed runs remain NO-GO. Deferred AE-1 AC5, AC6, AC7 and AC10 remain unverified mandatory AE-3 runtime prerequisites.
+- **Product:** The AH-020 documentation closeout [#47](https://github.com/nick-yermak/amber-hunter/issues/47) is complete. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). FDF-1 — Source Data Contracts & Validation Fixtures is the next product task, subject to separate Issue approval and verified Ready status.
+- **Harness:** [AE-1](https://github.com/nick-yermak/amber-hunter/issues/49) delivered the offline runner in PR #50. [AE-2](https://github.com/nick-yermak/amber-hunter/issues/51) adds the [initial offline dataset](../../evals/README.md#initial-dataset-v1). Both offline deliveries are complete. The [AE-3 investigation](AE3_INVESTIGATION_REPORT.md) concluded and AE3-D5 deferred model-backed diagnostics and baseline execution. Effective evaluation isolation remains UNKNOWN and model-backed runs remain NO-GO. Deferred AE-1 AC5, AC6, AC7 and AC10 remain open. Live evaluations are outside MVP release prerequisites.
 
 Start the next task in a fresh, focused conversation with the verified remote `main` SHA, relevant approved decisions, remaining risks, and the next objective.

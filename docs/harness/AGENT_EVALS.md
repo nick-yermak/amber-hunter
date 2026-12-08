@@ -18,6 +18,12 @@ The CLI intentionally ships no real launch adapter. Both roles receive BLOCKED a
 
 Before any future launch, require independently verified filesystem and network boundaries, access to HOME and Keychain, removal of SSH and Git credential paths, a verified tool inventory and denial of unintended services, and a way to use only model authentication. The grader, expectations and private artifacts need enforced access boundaries. A fresh directory and a separate CODEX_HOME by themselves do not provide that evidence. Stop if any control cannot be demonstrated. Keep the current [Reviewer runbook](REVIEWER.md) and [permissions](PERMISSIONS.md) in force.
 
+## AE-3 investigation and deferral
+
+The Human Owner approved AE3-D5 on 2026-12-08. The investigation concluded, and model-backed diagnostics and baseline execution are deferred. Effective runtime isolation remains UNKNOWN. Both roles remain BLOCKED and all model-backed evaluations remain NO-GO. The baseline stands at 0 of 22 planned runs with no accepted baseline. Deferred AE-1 AC5, AC6, AC7 and AC10 remain open and mandatory before future baseline execution. Any model-backed execution requires separate Owner authorization.
+
+See the [investigation report](AE3_INVESTIGATION_REPORT.md) for the findings, evidence limits and deferred proposals.
+
 ## CLI capability evidence
 
 The read-only audit observed Codex CLI 0.171.0 and the local options `exec`, `--json`, `--output-schema`, `--ephemeral`, role sandbox and approval choices, `--profile`, and configuration options. The offline parser exercises a subset of the documented JSONL event envelopes. Format compatibility, completeness, model and reasoning values, usage, subscription limits, authentication, and process termination on the live host remain unknown. The historical manual Reviewer check applies to that session only.
