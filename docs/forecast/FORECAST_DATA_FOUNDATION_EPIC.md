@@ -72,7 +72,7 @@ Depends on FDF-3. With Owner-authorized isolated deployment, collect results acr
 
 AH-020 → FDF-1 → FDF-2 → FDF-3 → FDF-4 → separate Forecast Engine design and implementation → separate live frontend integration and release safety gates.
 
-Agent Evals remains an independent Harness Quality & Agent Evaluation track. Recommend a small first baseline before complex backend work if it can be achieved without blocking straightforward data foundation tasks. Use a separate task-focused conversation, explicit scope and controlled permissions. Agent Evals cannot substitute for software tests or forecast validation.
+Agent Evals remains an independent Harness Quality & Agent Evaluation track. [AE3-D5](../harness/AE3_INVESTIGATION_REPORT.md#ae3-d5--defer-model-backed-evaluation-execution) defers model-backed diagnostics and baseline execution. FDF-1 proceeds after separate Owner scope approval and verified Ready status. Live agent evaluations are outside MVP release prerequisites. Agent Evals cannot substitute for software tests or forecast validation.
 
 ## Owner approval boundary
 
