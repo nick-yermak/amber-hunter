@@ -52,3 +52,19 @@ jobs:
 
       - name: Run offline source data tests
         run: corepack pnpm source-data:test
+
+      - name: Verify Worker types and local build
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CLOUDFLARE_CF_FETCH_ENABLED: 'false'
+        working-directory: apps/api
+        run: |
+          corepack pnpm types:check
+          corepack pnpm typecheck
+          corepack pnpm build
+
+      - name: Run local D1 integration and Worker smoke tests
+        working-directory: apps/api
+        run: |
+          corepack pnpm test
+          corepack pnpm test:smoke
