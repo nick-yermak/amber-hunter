@@ -46,3 +46,9 @@ jobs:
 
       - name: Run Angular unit tests
         run: corepack pnpm web:test
+
+      - name: Typecheck source data contracts
+        run: corepack pnpm source-data:typecheck
+
+      - name: Run offline source data tests
+        run: corepack pnpm source-data:test
