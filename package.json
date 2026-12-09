@@ -8,6 +8,8 @@
     "web:test": "corepack pnpm --filter web test",
     "evals:test": "node --test evals/tests/*.test.mts",
     "evals:preflight": "node evals/runner/cli.mts preflight",
-    "evals:run": "node evals/runner/cli.mts run"
+    "evals:run": "node evals/runner/cli.mts run",
+    "source-data:typecheck": "corepack pnpm --filter web exec tsc -p ../../apps/api/tsconfig.source-data.json",
+    "source-data:test": "node --test apps/api/tests/*.test.mts"
   }
 }
