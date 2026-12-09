@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "amber-hunter-api-local",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-07",
+  "send_metrics": false,
+  "dev": {
+    "ip": "127.0.0.1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "amber-hunter-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "remote": false
+    }
+  ]
+}

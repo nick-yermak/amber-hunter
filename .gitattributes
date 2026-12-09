@@ -1,0 +1,2 @@
+# Wrangler emits trailing spaces in its runtime declarations.
+/apps/api/worker-configuration.d.ts whitespace=-blank-at-eol
