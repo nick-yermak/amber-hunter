@@ -56,6 +56,15 @@ test('v1 source configuration and full independent snapshots cover each pilot be
   }
 });
 
+test('v1 sampling point lists resist removal without losing beach resolution', () => {
+  for (const source of [weatherSource, marineSource]) {
+    assert.equal(Reflect.deleteProperty(source.samplingPoints, 0), false);
+    assert.equal(source.samplingPoints.length, 3);
+  }
+  assert.equal(snapshot(weather(syntheticWeather())).beaches[0].id, 'sobieszewo');
+  assert.equal(snapshot(marine(syntheticMarine())).beaches[0].id, 'orle');
+});
+
 test('missing hours and explicit nulls are counted separately for each period and variable', () => {
   const input = syntheticWeather();
   for (const values of Object.values(input.hourly)) {

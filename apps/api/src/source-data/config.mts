@@ -36,12 +36,13 @@ const timeSettings = {
 } as const;
 
 function samplingPoints(kind: 'weather' | 'marine') {
-  return pilotBeachReferences.map((beach) => ({
+  const points = pilotBeachReferences.map((beach) => ({
     id: `open-meteo-${kind}-${beach.id}`,
     version: 1,
     beaches: [beach] as readonly BeachReference[],
     coordinates: { ...beach.coordinates },
   } as const));
+  return Object.freeze(points);
 }
 
 export const weatherSource = {
