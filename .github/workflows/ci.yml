@@ -63,7 +63,7 @@ jobs:
           corepack pnpm typecheck
           corepack pnpm build
 
-      - name: Run local D1 integration and Worker smoke tests
+      - name: Run offline ingestion, local D1 integration and Worker smoke tests
         working-directory: apps/api
         run: |
           corepack pnpm test

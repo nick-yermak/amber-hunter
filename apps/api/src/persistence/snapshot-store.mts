@@ -1,7 +1,7 @@
 import type { SourceSnapshot } from '../source-data/contracts.mts';
 import { validateSnapshotPayload } from './snapshot-payload.mts';
 
-interface SnapshotRow {
+export interface SnapshotRow {
   id: string;
   source_kind: string;
   configuration_id: string;
@@ -25,7 +25,8 @@ export interface RetentionCandidate {
   readonly fetchedAt: number;
 }
 
-const columns = 'id, source_kind, configuration_id, configuration_version, schema_version, fetched_at, request_hour, payload';
+export const snapshotColumns = 'id, source_kind, configuration_id, configuration_version, schema_version, fetched_at, request_hour, payload';
+const columns = snapshotColumns;
 
 export const latestSnapshotsSql = `
   SELECT ${columns} FROM source_snapshots
@@ -72,7 +73,16 @@ function preserveSnapshotNumber(_key: string, value: unknown): unknown {
   return JSON.rawJSON('-0');
 }
 
-function readSnapshot(row: SnapshotRow): SourceSnapshot {
+export function encodeSnapshot(snapshot: SourceSnapshot) {
+  const json = JSON.stringify(snapshot, preserveSnapshotNumber);
+  const payload = parseSnapshotPayload(json);
+  return { payload, values: [
+    payload.id, payload.kind, payload.configuration.id, payload.configuration.version,
+    payload.schemaVersion, payload.fetchedAt, payload.window.requestHour, json,
+  ] as const };
+}
+
+export function readSnapshot(row: SnapshotRow): SourceSnapshot {
   if (row.schema_version !== 1) throw new Error('Unsupported snapshot schema version');
   const payload = parseSnapshotPayload(row.payload);
   if (row.id !== payload.id || row.source_kind !== payload.kind ||
@@ -88,11 +98,8 @@ function readSnapshot(row: SnapshotRow): SourceSnapshot {
 export function createSnapshotStore(db: D1Database) {
   return {
     async insert(snapshot: SourceSnapshot): Promise<void> {
-      const json = JSON.stringify(snapshot, preserveSnapshotNumber);
-      const payload = parseSnapshotPayload(json);
       await db.prepare(`INSERT INTO source_snapshots (${columns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(payload.id, payload.kind, payload.configuration.id, payload.configuration.version,
-          payload.schemaVersion, payload.fetchedAt, payload.window.requestHour, json)
+        .bind(...encodeSnapshot(snapshot).values)
         .run();
     },
 
