@@ -29,15 +29,40 @@ export function providerUrl({ source, point }: IngestionConfiguration): string {
   return url.href;
 }
 
+const imfFixdate = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?<day>\d{2}) (?<month>[A-Z][a-z]{2}) (?<year>\d{4}) (?<time>\d{2}:\d{2}:\d{2}) GMT$/;
+const rfc850Date = /^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?<day>\d{2})-(?<month>[A-Z][a-z]{2})-(?<year>\d{2}) (?<time>\d{2}:\d{2}:\d{2}) GMT$/;
+const asctimeDate = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?<month>[A-Z][a-z]{2}) (?<day>\d{2}| \d) (?<time>\d{2}:\d{2}:\d{2}) (?<year>\d{4})$/;
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 function readRetryAfter(value: string | null, now: number): number {
   if (value === null) return policy.retryDelayMs;
   const header = value.trim();
   if (/^\d+$/.test(header)) return Number(header) * 1_000;
-  if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(header)) {
+
+  const shortDate = rfc850Date.exec(header);
+  const fields = (shortDate ?? imfFixdate.exec(header) ?? asctimeDate.exec(header))?.groups;
+  const { day, month, year, time } = fields ?? {};
+  const monthNumber = months.indexOf(month ?? '') + 1;
+  if (!day || !year || !time || !monthNumber || !/^(?:[01]\d|2[0-3]):[0-5]\d:(?:[0-5]\d|60)$/.test(time)) {
     return policy.retryDelayMs;
   }
-  const timestamp = Date.parse(header);
-  return Number.isFinite(timestamp) ? Math.max(0, timestamp - now) : policy.retryDelayMs;
+
+  const leapSecond = time.endsWith(':60');
+  const isoTime = leapSecond ? time.slice(0, -2) + '59' : time;
+  const timestampForYear = (fullYear: number) => Date.parse(
+    `${String(fullYear).padStart(4, '0')}-${String(monthNumber).padStart(2, '0')}-${day.trim().padStart(2, '0')}T${isoTime}Z`,
+  );
+  let fullYear = Number(year);
+  if (shortDate) {
+    // RFC 9110 resolves the obsolete two-digit year relative to the recipient's clock.
+    const cutoff = new Date(now);
+    cutoff.setUTCFullYear(cutoff.getUTCFullYear() + 50);
+    fullYear += Math.floor(cutoff.getUTCFullYear() / 100) * 100;
+    if (timestampForYear(fullYear) + (leapSecond ? 1_000 : 0) > cutoff.getTime()) fullYear -= 100;
+  }
+  const timestamp = timestampForYear(fullYear);
+  if (new Date(timestamp).getUTCDate() !== Number(day)) return policy.retryDelayMs;
+  return Math.max(0, timestamp + (leapSecond ? 1_000 : 0) - now);
 }
 
 async function bodyWithinLimit(response: Response): Promise<Uint8Array | null> {

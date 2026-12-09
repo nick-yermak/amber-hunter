@@ -89,6 +89,11 @@ export async function ingestScheduled(db: D1Database, cron: string, slot: number
 
   await maintain('expire');
   if (quota) return { ...report, status: 'd1_quota' };
+  const afterExpiry = deps.now();
+  if (afterExpiry >= softDeadline || !acceptsSlot(cron, slot, afterExpiry)) {
+    if (report.maintenance.length) report.status = 'd1_failure';
+    return report;
+  }
   try {
     await call(() => store.initialize(configurations, slot));
   } catch {

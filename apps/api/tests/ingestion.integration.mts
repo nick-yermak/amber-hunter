@@ -158,6 +158,24 @@ test('operational ingestion on migrated local D1', async (t) => {
       assert.equal((await createScheduledHandler(runtime)({ ...event, scheduledTime: slot + 1 }, { DB: db })).calls, 0);
     });
 
+    await t.test('expiry can consume the whole soft budget without a new initialization write', async () => {
+      for (const elapsed of [policy.softBudgetMs, policy.softBudgetMs + 1_000]) {
+        await reset();
+        const report = await ingestScheduled(db, policy.cron, slot, {
+          ...runtime,
+          databaseClock: () => {
+            const at = now;
+            now = slot + elapsed;
+            return at;
+          },
+        });
+        assert.equal(report.calls, 1);
+        assert.deepEqual(report.jobs, []);
+        assert.equal(requests, 0);
+        assert.equal(await count('ingestion_runs'), 0);
+      }
+    });
+
     await t.test('single atomic claim, resumption and exclusive expiry', async () => {
       await reset();
       await store.initialize(configurations, slot);

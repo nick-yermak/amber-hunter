@@ -107,8 +107,11 @@ test('uses bounded retries and obeys Retry-After with endpoint-specific suppress
   assert.equal(first.attempts, 2);
   assert.deepEqual(recovered.waits, [policy.retryDelayMs]);
 
-  for (const retryAfter of ['7', new Date(slot + 7_000).toUTCString()]) {
-    const throttled = runtime(async (url) => new URL(url).pathname === '/v1/forecast'
+  for (const retryAfter of [
+    '7', new Date(slot + 7_000).toUTCString(), 'Thursday, 01-Jan-26 00:00:07 GMT', 'Thu Jan  1 00:00:07 2026',
+  ]) {
+    let weatherRequests = 0;
+    const throttled = runtime(async (url) => new URL(url).pathname === '/v1/forecast' && weatherRequests++ === 0
       ? new Response(null, { status: 429, headers: { 'Retry-After': retryAfter } })
       : new Response(null, { status: 403 }));
     const suppression = new Map<string, number>();
@@ -118,6 +121,11 @@ test('uses bounded retries and obeys Retry-After with endpoint-specific suppress
     assert.equal((await retrieve(throttled, weather, 'suppressed', deadline, suppression)).attempts, 0);
     assert.equal((await retrieve(throttled, marine, 'marine', deadline, suppression)).attempts, 1);
     assert.deepEqual(throttled.waits, []);
+    throttled.advance(6_999);
+    assert.equal((await retrieve(throttled, weather, 'still-suppressed', deadline, suppression)).attempts, 0);
+    throttled.advance(1);
+    assert.equal((await retrieve(throttled, weather, 'suppression-ended', deadline, suppression)).attempts, 1);
+    assert.equal(weatherRequests, 2);
   }
 
   let calls = 0;
@@ -127,6 +135,23 @@ test('uses bounded retries and obeys Retry-After with endpoint-specific suppress
   });
   assert.equal((await retrieve(transient, weather, 'transient', slot + policy.softBudgetMs, new Map())).attempts, 2);
   assert.deepEqual(transient.waits, [3_000]);
+});
+
+test('interprets an RFC 850 two-digit year within the HTTP-date window', async () => {
+  const initial = Date.UTC(2050, 0, 1);
+  const deps = runtime(async () =>
+    new Response(null, { status: 429, headers: { 'Retry-After': 'Saturday, 01-Jan-50 00:00:07 GMT' } }), initial);
+  const suppression = new Map<string, number>();
+  assert.equal((await retrieve(deps, weather, 'rfc850-year', initial + policy.softBudgetMs, suppression)).attempts, 1);
+  assert.equal(suppression.get(weather.source.endpoint), initial + 7_000);
+
+  const nearCutoff = Date.UTC(2026, 0, 1);
+  let attempts = 0;
+  const past = runtime(async () => ++attempts === 1
+    ? new Response(null, { status: 429, headers: { 'Retry-After': 'Thursday, 01-Jan-76 00:00:01 GMT' } })
+    : new Response(null, { status: 404 }), nearCutoff);
+  assert.equal((await retrieve(past, weather, 'rfc850-past', nearCutoff + policy.softBudgetMs, new Map())).attempts, 2);
+  assert.deepEqual(past.waits, []);
 });
 
 test('retries an ambiguous UTC request hour without reinterpreting the returned window', async () => {
