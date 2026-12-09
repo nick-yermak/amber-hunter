@@ -50,15 +50,31 @@ function validateBounds(cutoff: number, limit: number): void {
   }
 }
 
-function readSnapshot(row: SnapshotRow): SourceSnapshot {
-  if (row.schema_version !== 1) throw new Error('Unsupported snapshot schema version');
+function parseSnapshotPayload(json: string): SourceSnapshot {
   let payload: unknown;
   try {
-    payload = JSON.parse(row.payload);
+    payload = JSON.parse(json);
   } catch {
     throw new Error('Invalid snapshot JSON');
   }
   validateSnapshotPayload(payload);
+  return payload;
+}
+
+function preserveSnapshotNumber(_key: string, value: unknown): unknown {
+  if (typeof value !== 'number') return value;
+  if (!Number.isFinite(value)) throw new Error('Invalid snapshot payload: non-finite number');
+  if (!Object.is(value, -0)) return value;
+  // Standard stringify emits 0 for -0. Preserve the signed zero as a JSON number.
+  if (!('rawJSON' in JSON) || typeof JSON.rawJSON !== 'function') {
+    throw new Error('Snapshot serialization requires JSON.rawJSON for negative zero');
+  }
+  return JSON.rawJSON('-0');
+}
+
+function readSnapshot(row: SnapshotRow): SourceSnapshot {
+  if (row.schema_version !== 1) throw new Error('Unsupported snapshot schema version');
+  const payload = parseSnapshotPayload(row.payload);
   if (row.id !== payload.id || row.source_kind !== payload.kind ||
       row.configuration_id !== payload.configuration.id ||
       row.configuration_version !== payload.configuration.version ||
@@ -72,10 +88,11 @@ function readSnapshot(row: SnapshotRow): SourceSnapshot {
 export function createSnapshotStore(db: D1Database) {
   return {
     async insert(snapshot: SourceSnapshot): Promise<void> {
-      validateSnapshotPayload(snapshot);
+      const json = JSON.stringify(snapshot, preserveSnapshotNumber);
+      const payload = parseSnapshotPayload(json);
       await db.prepare(`INSERT INTO source_snapshots (${columns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(snapshot.id, snapshot.kind, snapshot.configuration.id, snapshot.configuration.version,
-          snapshot.schemaVersion, snapshot.fetchedAt, snapshot.window.requestHour, JSON.stringify(snapshot))
+        .bind(payload.id, payload.kind, payload.configuration.id, payload.configuration.version,
+          payload.schemaVersion, payload.fetchedAt, payload.window.requestHour, json)
         .run();
     },
 

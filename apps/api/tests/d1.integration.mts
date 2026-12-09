@@ -97,20 +97,44 @@ test('migrated local D1 snapshot store', async (t) => {
       assert.equal(await persisted.getById('invalid-marine'), null);
     });
 
+    await t.test('invalid serialized snapshots are rejected before reaching D1', async () => {
+      const { count: before } = await persistedDb.prepare('SELECT count(*) AS count FROM source_snapshots').first();
+      const candidate = { ...weather, id: 'invalid-serialized-weather' };
+      let serialized = 0;
+      const damaged = {
+        ...candidate,
+        toJSON() {
+          serialized++;
+          return { ...candidate, hourly: {} };
+        },
+      };
+      await assert.rejects(persisted.insert(damaged), /Invalid snapshot payload: hourly\.validAt/);
+      assert.equal(serialized, 1);
+      const { count: after } = await persistedDb.prepare('SELECT count(*) AS count FROM source_snapshots').first();
+      assert.equal(after, before);
+      assert.equal(await persisted.getById(candidate.id), null);
+    });
+
     await t.test('historical request stays intact and latest query isolates source, version and cutoff', async () => {
       const current = { ...weather, id: 'weather-v2', configuration: { ...weather.configuration, version: 2 },
         request: { ...weather.request, coordinates: { latitude: 53.5, longitude: 18.5 } } };
-      const tie = { ...weather, id: 'weather-a-tie' };
+      const historical = {
+        ...weather,
+        id: 'weather-a-tie',
+        request: { ...weather.request, hourly: [...weather.request.hourly].reverse() },
+        hourly: { ...weather.hourly, series: [...weather.hourly.series].reverse() },
+      };
       const newer = { ...weather, id: 'weather-newer', fetchedAt: fetchedAt + 1 };
+      await persisted.insert(historical);
       await persisted.insert(current);
-      await persisted.insert(tie);
       await persisted.insert(newer);
-      assert.deepEqual(await persisted.findLatest({ ...weatherQuery, limit: 1 }), [tie]);
-      assert.deepEqual(await persisted.findLatest(weatherQuery), [tie, weather]);
+      assert.deepEqual(await persisted.findLatest({ ...weatherQuery, limit: 1 }), [historical]);
+      assert.deepEqual(await persisted.findLatest(weatherQuery), [historical, weather]);
       assert.deepEqual(await persisted.findLatest({ ...weatherQuery, fetchedAtOrBefore: fetchedAt + 1 }), [
-        newer, tie, weather,
+        newer, historical, weather,
       ]);
       assert.deepEqual(await persisted.findLatest({ ...weatherQuery, configurationVersion: 2 }), [current]);
+      assert.deepEqual(await persisted.getById(historical.id), historical);
       assert.deepEqual(await persisted.getById(weather.id), weather);
       await assert.rejects(persisted.findLatest({ ...weatherQuery, limit: -1 }), RangeError);
       await assert.rejects(persisted.findLatest({ ...weatherQuery, fetchedAtOrBefore: NaN }), RangeError);
@@ -171,6 +195,18 @@ test('migrated local D1 snapshot store', async (t) => {
         operations: { insert: write.meta, latest: latestMeta, retention: retentionMeta },
         plans,
       }));
+    });
+
+    await t.test('a normalized negative zero round-trips as a JSON number', async () => {
+      const input = syntheticWeather();
+      input.hourly.wind_speed_10m[0] = -0;
+      const result = normalizeSnapshot('weather', 'sobieszewo', input, {
+        ...syntheticContext, id: 'weather-negative-zero',
+      });
+      assert.equal(result.ok, true);
+      assert.ok(Object.is(result.snapshot.hourly.series[0]?.values[0], -0));
+      await persisted.insert(result.snapshot);
+      assert.deepEqual(await persisted.getById(result.snapshot.id), result.snapshot);
     });
 
     await proxy.dispose();

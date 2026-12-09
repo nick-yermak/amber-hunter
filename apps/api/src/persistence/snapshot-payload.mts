@@ -1,9 +1,21 @@
 import type { SourceSnapshot } from '../source-data/contracts.mts';
-import { marineVariables, weatherVariables } from '../source-data/config.mts';
 
 type JsonObject = Record<string, unknown>;
 
 const hour = 3600;
+
+// Persisted v1 vocabulary. Active sampling configurations can order these variables differently.
+const weatherV1Variables = [
+  { name: 'wind_speed_10m', unit: 'm/s', domain: 'nonnegative' },
+  { name: 'wind_direction_10m', unit: '°', domain: 'direction' },
+  { name: 'wind_gusts_10m', unit: 'm/s', domain: 'nonnegative' },
+] as const;
+
+const marineV1Variables = [
+  { name: 'wave_height', unit: 'm', domain: 'nonnegative' },
+  { name: 'wave_direction', unit: '°', domain: 'direction' },
+  { name: 'wave_period', unit: 's', domain: 'positive' },
+] as const;
 
 function requireValid(condition: unknown, field: string): asserts condition {
   if (!condition) throw new Error(`Invalid snapshot payload: ${field}`);
@@ -76,7 +88,7 @@ export function validateSnapshotPayload(value: unknown): asserts value is Source
 
   const request = object(snapshot.request, 'request');
   const weather = kind === 'weather';
-  const variables = weather ? weatherVariables : marineVariables;
+  const variables = weather ? weatherV1Variables : marineV1Variables;
   requireValid(snapshot.provider === 'open-meteo' && snapshot.endpoint === (weather
     ? 'https://api.open-meteo.com/v1/forecast'
     : 'https://marine-api.open-meteo.com/v1/marine'), 'provider/endpoint');
@@ -113,10 +125,13 @@ export function validateSnapshotPayload(value: unknown): asserts value is Source
 
   const series = array(hourly.series, 'hourly.series');
   requireValid(series.length === variables.length, 'hourly.series');
-  for (const [index, variable] of variables.entries()) {
+  const seen = new Set<string>();
+  for (const [index, name] of requestedVariables.entries()) {
+    const variable = variables.find((candidate) => candidate.name === name);
+    requireValid(variable && !seen.has(variable.name), 'request.hourly variable');
+    seen.add(variable.name);
     const entry = object(series[index], 'hourly.series entry');
-    requireValid(requestedVariables[index] === variable.name &&
-      entry.variable === variable.name && entry.unit === variable.unit, 'series variable/unit');
+    requireValid(entry.variable === variable.name && entry.unit === variable.unit, 'series variable/unit');
     const values = array(entry.values, 'series.values');
     requireValid(values.length === validAt.length, 'series.values length');
     for (const value of values) {
