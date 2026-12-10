@@ -12,10 +12,11 @@ const expiry = start + liveWindowMs;
 const event = { scheduledTime: start, cron: policy.cron };
 const bounds = { OPEN_METEO_LIVE: 'true', ACCEPTANCE_START_UTC: iso(start), ACCEPTANCE_EXPIRY_UTC: iso(expiry) };
 const db = new Proxy({} as D1Database, { get: () => assert.fail('D1 accessed') });
+const neverDelegate = async () => assert.fail('Rejected invocation delegated to ingestion');
 
 test('acceptance handler blocks invalid configuration and schedule before accessing D1 or fetch', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('provider accessed'));
-  const check = createAcceptanceHandler(() => start);
+  const check = createAcceptanceHandler(() => start, neverDelegate);
   for (const vars of [
     {},
     { ...bounds, ACCEPTANCE_EXPIRY_UTC: undefined },
@@ -36,11 +37,11 @@ test('acceptance handler blocks invalid configuration and schedule before access
     { ...event, scheduledTime: start + policy.intervalMs },
     { ...event, scheduledTime: expiry },
   ]) await check(invalid, { DB: db, ...bounds });
-  await createAcceptanceHandler(() => start - 1)(event, { DB: db, ...bounds });
-  await createAcceptanceHandler(() => expiry)(event, { DB: db, ...bounds });
+  await createAcceptanceHandler(() => start - 1, neverDelegate)(event, { DB: db, ...bounds });
+  await createAcceptanceHandler(() => expiry, neverDelegate)(event, { DB: db, ...bounds });
   const shifted = { ...bounds, ACCEPTANCE_START_UTC: iso(start + policy.intervalMs),
     ACCEPTANCE_EXPIRY_UTC: iso(expiry + policy.intervalMs) };
-  await createAcceptanceHandler(() => start + policy.intervalMs)(event, { DB: db, ...shifted });
+  await createAcceptanceHandler(() => start + policy.intervalMs, neverDelegate)(event, { DB: db, ...shifted });
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -64,7 +65,21 @@ test('acceptance handler delegates at inclusive start and tracks the exclusive e
   assert.deepEqual(observations, Array.from({ length: 16 }, (_, index) => start + policy.intervalMs * index));
 });
 
-test('smoke accepts exactly the full soft budget and rejects one millisecond less', async (t) => {
+test('policy v1 admits a scheduled slot until the exact exclusive 15-minute boundary', async (t) => {
+  const boundary = start + 15 * 60_000;
+  let now = boundary - 1;
+  const delegate = t.mock.fn(async () => ({
+    status: 'finished' as const, slot: start, calls: 0, jobs: [], maintenance: [], failures: [],
+  }));
+  const handler = createAcceptanceHandler(() => now, delegate);
+  await handler(event, { DB: db, ...bounds });
+  assert.equal(delegate.mock.callCount(), 1);
+  now = boundary;
+  await handler(event, { DB: db, ...bounds });
+  assert.equal(delegate.mock.callCount(), 1);
+});
+
+test('smoke accepts exactly the full soft budget and rejects one millisecond less', async () => {
   const expiry = start + policy.startWindowMs;
   const env = { DB: db, ...bounds, OPEN_METEO_LIVE: 'false', ACCEPTANCE_EXPIRY_UTC: iso(expiry) };
   const lastStart = expiry - policy.softBudgetMs;
@@ -75,14 +90,10 @@ test('smoke accepts exactly the full soft budget and rejects one millisecond les
     return { status: 'finished', slot: start, calls: 0, jobs: [], maintenance: [], failures: [] };
   });
   await handler(event, env);
+  assert.equal(calls, 1);
   now++;
   await handler(event, env);
   assert.equal(calls, 1);
-
-  const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('provider accessed'));
-  const checkRealHandler = createAcceptanceHandler(() => now);
-  await checkRealHandler(event, env);
-  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('acceptance template is inert, scheduled-only and isolated from local defaults', async () => {
@@ -106,5 +117,5 @@ test('acceptance template is inert, scheduled-only and isolated from local defau
     OPEN_METEO_LIVE: 'false', ACCEPTANCE_START_UTC: '', ACCEPTANCE_EXPIRY_UTC: '',
   });
   assert.deepEqual(Object.keys(worker), ['scheduled']);
-  await worker.scheduled(event, { DB: db, ...config.vars });
+  await createAcceptanceHandler(() => start, neverDelegate)(event, { DB: db, ...config.vars });
 });

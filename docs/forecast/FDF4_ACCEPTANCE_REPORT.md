@@ -5,7 +5,7 @@
 | Work | Evidence status |
 |---|---|
 | Phase A | Offline guard, acceptance configuration template, fixture-based collector tests and controls prepared. The PR records candidate identity, offline checks and review status. |
-| Gate A | Pending exact-diff Reviewer verdict, account preflight, explicit pre-deployment Owner Security Review PASS and Owner provisioning authorization. |
+| Gate A | Pending exact-diff Reviewer verdict, account preflight and Owner authorization for D1 creation. Migration and deployment require verified D1 identity, Owner Security Review PASS and explicit approval of the materialized candidate. |
 | AG-01–AG-12 | Hosted evidence pending. Offline tests cover the guard and existing source and persistence behavior. |
 | Experiment completion | Pending. |
 | Technical acceptance | Pending. |

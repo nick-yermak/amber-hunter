@@ -28,7 +28,7 @@ Record base, head, tree, Node/pnpm/Wrangler versions, CI run, exact Reviewer ver
 
 Record the owner-selected Cloudflare account ID (privately), the authenticated operator and scope, and proof the account is on Workers/D1 Free with adequate concurrent usage headroom. Scope access to this account and workflow, use existing approved credentials with no secret values in shell history or evidence, and verify no production binding or authorization is used. Inventory Workers, D1 databases, custom domains, routes, triggers and production settings read-only. Verify both candidate names are unused and preserve preflight observations for the closeout comparison. Check plan, billing status, slots for one Worker/one D1/one Cron Trigger, Workers Logs availability, logging quota/retention, D1 query/row/storage headroom and ability to obtain CPU, wall-time and D1 evidence at the needed precision. Confirm private archive and evidence export permissions. If a necessary limit, identity, security check or telemetry field is unresolved, stop and escalate.
 
-Confirm the bundle checksum and exact reviewed head. Inspect the module export (scheduled only), template and materialized config. Require `workers_dev: false`, `preview_urls: false`, empty routes, no custom domains, one dedicated binding `DB`, existing migrations 0001 and 0002, no assets or additional products, and provider access disabled. Keep invocation logs at full sampling for evidence, with traces and Issues disabled. Compare tracked local config, policy and CI against the PR base. Obtain explicit Owner pre-deployment Security Review PASS and Gate A authorization for the verified candidate, identity and commands.
+Before D1 creation, confirm the exact reviewed head and the bundle, template and migration checksums. Inspect the scheduled-only export and the placeholder configuration. Require `workers_dev: false`, `preview_urls: false`, empty routes, no custom domains, the dedicated `DB` binding definition, existing migrations 0001 and 0002, no assets or additional products, and provider access disabled. Keep invocation logs at full sampling with traces and Issues disabled. Compare tracked local config, policy and CI against the PR base. Present the verified account, free-tier checks, unused resource names, candidate digests and exact create command to the Owner. Record explicit Gate A authorization to create the single named D1 database. The approved plan includes the proposed migrations and inert Worker deployment. Executing them requires Owner pre-deployment Security Review PASS and explicit approval of the materialized candidate after the D1 UUID is verified.
 
 ### Expected consumption and cost
 
@@ -60,11 +60,16 @@ corepack pnpm exec wrangler d1 create "$FDF4_DATABASE" --no-update-config \
   --config wrangler.acceptance.template.json
 ```
 
-Record the returned UUID. Copy the template to `$FDF4_CONFIG` and set `d1_databases[0].database_id` to that UUID. Leave `OPEN_METEO_LIVE` at `"false"` and both UTC bounds empty. For the inert initial deployment set `triggers.crons` to `[]`. Verify only these expected template differences and hash the materialized config. Cross-check the bound UUID, name and account in the dashboard and with the following read. Require unapplied migrations to be precisely 0001 and 0002. Capture and verify the applied filenames and confirm no pending migrations on readback.
+Record the UUID returned by creation. Copy the template to `$FDF4_CONFIG`, replace `d1_databases[0].database_id` with that UUID, and set `triggers.crons` to `[]` for the inert deployment. The verified diff must contain exactly those two changes. Confirm `OPEN_METEO_LIVE: "false"`, empty UTC bounds, one `DB` binding and disabled public routing. Hash the materialized config and recheck the bundle and both migrations. Cross-check the account, empty database, exact UUID and name against the dashboard and the following read-only commands. Require the unapplied migrations to be precisely 0001 and 0002.
 
 ```sh
 corepack pnpm exec wrangler d1 info "$FDF4_DATABASE" --json --config "$FDF4_CONFIG"
 corepack pnpm exec wrangler d1 migrations list "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG"
+```
+
+Provide the Owner with the independently verified account and D1 identity, exact reviewed revision, materialized config diff and SHA-256, bundle and migration hashes, and the proposed commands below. Record the Owner's explicit pre-deployment Security Review PASS and authorization to migrate and deploy this exact candidate in the private manifest. Stop if evidence is missing, a digest or identity changes, or authorization is pending. Recheck the approved identity and digests before each mutation. Capture the applied filenames and confirm no pending migrations before deploying.
+
+```sh
 corepack pnpm exec wrangler d1 migrations apply "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG"
 corepack pnpm exec wrangler d1 migrations list "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG"
 
