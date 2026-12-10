@@ -54,9 +54,11 @@ Depends on FDF-1/2. Implement only six required variables; versioned configurati
 
 ### FDF-4 — Pilot Source & Runtime Acceptance
 
-Area: Forecast / Infrastructure (select existing field); priority P0; Codex effort High if complex troubleshooting is needed, otherwise Medium.
+Area: Infrastructure; priority P0; Codex effort High.
 
-Depends on FDF-3. With Owner-authorized isolated deployment, collect results across multiple distinct observed model updates; verify the six required variables and target temporal coverage, returned-coordinate stability and marine mask suitability, attribution and public-use eligibility, real CPU and D1 quotas, payload sizes, error recovery, and 30-day storage projection. Proposed minimum is three verified distinct marine updates; repeated fetches alone do not satisfy this. Document unresolved physical accuracy separately. Benchmark three beaches; ten-beach growth is a capacity estimate until tested. Record measured limits, exact config and reproducible evidence. If primary model or free-tier constraints fail, stop and request scoped architecture decision. No production release or auto-switching models.
+Depends on FDF-3. With Owner-authorized isolated deployment, collect results across multiple distinct observed model updates; verify the six required variables and target temporal coverage, returned-coordinate stability and marine mask suitability, attribution and public-use eligibility, real CPU and D1 quotas, payload sizes, error recovery, and 30-day storage projection. The approved Issue requires three verified transitions across at least four distinct marine initializations. Document unresolved physical accuracy separately. Benchmark three beaches; ten-beach growth is a capacity estimate until tested. Record measured limits, exact config and reproducible evidence. If primary model or free-tier constraints fail, stop and request scoped architecture decision. No production release or auto-switching models.
+
+The Owner authorized Phase A offline preparation in [Issue #61](https://github.com/nick-yermak/amber-hunter/issues/61#issuecomment-7599825846). The [acceptance report](FDF4_ACCEPTANCE_REPORT.md) tracks the candidate and outstanding hosted evidence. Gate A provisioning, Gate B live access and Gate C deletion each require separate Owner authorization.
 
 ## Epic acceptance criteria
 
