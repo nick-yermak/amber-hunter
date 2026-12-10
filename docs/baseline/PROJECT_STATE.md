@@ -1,6 +1,6 @@
 # Amber Hunter — Project State
 
-**Version:** 1.8
+**Version:** 1.9
 
 **Updated:** 2026-12-09
 
@@ -35,7 +35,7 @@ Build a polished, public, free-to-use portfolio and learning application for fin
 
 Before AE-3 documentation closeout implementation, local and remote `main` matched at `8f3d59c850d8bdeb44361f731bf489cda2ca25cb`. This includes the AE-1 offline runner ([#49](https://github.com/nick-yermak/amber-hunter/issues/49), [PR #50](https://github.com/nick-yermak/amber-hunter/pull/50)) and AE-2 dataset ([#51](https://github.com/nick-yermak/amber-hunter/issues/51), [PR #52](https://github.com/nick-yermak/amber-hunter/pull/52)).
 
-At FDF-2 preflight, local `main`, cached `origin/main`, and live remote `main` matched at `7ad37efab136baf254d1baa63bbce080f50e0ee6`. [FDF-1 (#55)](https://github.com/nick-yermak/amber-hunter/issues/55) is complete through [PR #56](https://github.com/nick-yermak/amber-hunter/pull/56). It established independent Weather and Marine [source-data contracts](../forecast/SOURCE_DATA_CONTRACTS.md), six versioned sampling configurations, and 11 offline tests.
+At FDF-3 preflight, local `main`, cached `origin/main`, and live remote `main` matched at `37380e602cc6b811c819e75c8ae0dcd380886862`. [FDF-2 (#57)](https://github.com/nick-yermak/amber-hunter/issues/57) was closed as Completed and verified Done after the Owner merged [PR #58](https://github.com/nick-yermak/amber-hunter/pull/58). [FDF-1 (#55)](https://github.com/nick-yermak/amber-hunter/issues/55) is complete through [PR #56](https://github.com/nick-yermak/amber-hunter/pull/56). It established independent Weather and Marine [source-data contracts](../forecast/SOURCE_DATA_CONTRACTS.md), six versioned sampling configurations, and 11 offline tests.
 
 ### Historical baseline through AH-019
 
@@ -91,7 +91,7 @@ GitHub reported the remote head refs for PRs #36, #38, #40, #42, and #44 absent 
 
 ## Next product objective
 
-AH-020 weather and marine feasibility research is complete. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the Owner-approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). [FDF-2 (#57)](https://github.com/nick-yermak/amber-hunter/issues/57) is the current objective and establishes a local Workers and D1 foundation for immutable source snapshots. Source and deployed runtime acceptance remain pending. Live agent evaluations are outside MVP release prerequisites. See [Current Operational State](../harness/CURRENT_STATE.md) for the task handoff.
+AH-020 weather and marine feasibility research is complete. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the Owner-approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). [FDF-3 (#59)](https://github.com/nick-yermak/amber-hunter/issues/59) is the current objective. It adds scheduled source ingestion, explicit operational eligibility and bounded retention to the local Worker and D1 foundation. FDF-4 owns source and deployed runtime acceptance. Live agent evaluations are outside MVP release prerequisites. See [Current Operational State](../harness/CURRENT_STATE.md) for the task handoff.
 
 ## Documentation rules
 

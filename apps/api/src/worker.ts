@@ -1,4 +1,11 @@
+import { createScheduledHandler } from './ingestion/scheduled.mts';
+
+const scheduled = createScheduledHandler();
+
 export default {
+  async scheduled(controller, env) {
+    await scheduled(controller, env);
+  },
   fetch(request) {
     if (new URL(request.url).pathname !== '/health') {
       return new Response('Not Found', { status: 404 });
