@@ -78,17 +78,19 @@ corepack pnpm exec wrangler whoami --config wrangler.acceptance.template.json
 corepack pnpm exec wrangler d1 list --json --config wrangler.acceptance.template.json
 ```
 
-After the identity checks, run the creation command from the [initial Gate A package](#commands-in-the-initial-gate-a-package) and record the returned UUID. Copy the template to `$FDF4_CONFIG`, replace `d1_databases[0].database_id` with that UUID, and set `triggers.crons` to `[]` for the inert deployment. The verified diff must contain exactly those two changes. Confirm `OPEN_METEO_LIVE: "false"`, empty UTC bounds, one `DB` binding and disabled public routing. Hash the materialized config and recheck the bundle and both migrations. Cross-check the account, empty database, exact UUID and name against the dashboard and the following read-only commands. Require the unapplied migrations to be precisely 0001 and 0002.
+After the identity checks, run the creation command from the [initial Gate A package](#commands-in-the-initial-gate-a-package) and record the returned UUID. Copy the template to `$FDF4_CONFIG`, replace `d1_databases[0].database_id` with that UUID, and set `triggers.crons` to `[]` for the inert deployment. The verified diff must contain exactly those two changes. Confirm `OPEN_METEO_LIVE: "false"`, empty UTC bounds, one `DB` binding and disabled public routing. Hash the materialized config and recheck the bundle and both migrations. Cross-check the account, exact UUID and name against the dashboard and the read-only commands below. Inspect all schema objects and require an empty application schema and no migration ledger. Verify that the reviewed local migrations directory contains exactly `0001_source_snapshots.sql` and `0002_operational_ingestion.sql`. Together these checks establish which migrations are pending. Stop on any unexpected schema object or existing migration ledger. Wrangler 4.172.1 initializes the ledger with `CREATE TABLE IF NOT EXISTS` when running `d1 migrations list --remote`, so use the explicit `SELECT` below for pre-approval evidence.
 
 ```sh
 corepack pnpm exec wrangler d1 info "$FDF4_DATABASE" --json --config "$FDF4_CONFIG"
-corepack pnpm exec wrangler d1 migrations list "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG"
+corepack pnpm exec wrangler d1 execute "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG" --json \
+  --command 'SELECT name, type FROM sqlite_schema ORDER BY type, name;'
 ```
 
-Provide the Owner with the independently verified account and D1 identity, exact reviewed revision, materialized config diff and SHA-256, bundle and migration hashes, and the migration and deployment commands from the [initial Gate A package](#commands-in-the-initial-gate-a-package). Record the Owner's explicit pre-deployment Security Review PASS and authorization to migrate and deploy this exact candidate in the private manifest. Stop if evidence is missing, a digest or identity changes, or authorization is pending. Recheck the approved identity and digests before each mutation. Run the approved migration command, capture the applied filenames and confirm no pending migrations with the first readback below. Then run the approved deployment command and verify the resulting deployment with the second readback.
+Provide the Owner with the independently verified account and D1 identity, exact reviewed revision, materialized config diff and SHA-256, bundle and migration hashes, and the migration and deployment commands from the [initial Gate A package](#commands-in-the-initial-gate-a-package). Record the Owner's explicit pre-deployment Security Review PASS and authorization to migrate and deploy this exact candidate in the private manifest. Stop if evidence is missing, a digest or identity changes, or authorization is pending. Recheck the approved identity and digests before each mutation. Run the approved migration command and read the migration ledger with the first command below. Require exactly `0001_source_snapshots.sql` followed by `0002_operational_ingestion.sql`, with the local migration inventory still matching the approved hashes. Stop on any mismatch. Then run the approved deployment command and verify the resulting deployment with the second readback.
 
 ```sh
-corepack pnpm exec wrangler d1 migrations list "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG"
+corepack pnpm exec wrangler d1 execute "$FDF4_DATABASE" --remote --config "$FDF4_CONFIG" --json \
+  --command 'SELECT name FROM d1_migrations ORDER BY id;'
 corepack pnpm exec wrangler deployments status --name "$FDF4_WORKER" --json --config "$FDF4_CONFIG"
 ```
 
