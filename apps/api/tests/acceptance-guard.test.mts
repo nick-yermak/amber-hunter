@@ -34,6 +34,9 @@ test('acceptance handler blocks invalid configuration and schedule before access
     { ...event, cron: '* * * * *' },
     { ...event, scheduledTime: start + 1 },
     { ...event, scheduledTime: Number.NaN },
+    { ...event, scheduledTime: start + 0.5 },
+    { ...event, scheduledTime: Number.MAX_SAFE_INTEGER + 1 },
+    { ...event, scheduledTime: -1 },
     { ...event, scheduledTime: start + policy.intervalMs },
     { ...event, scheduledTime: expiry },
   ]) await check(invalid, { DB: db, ...bounds });
@@ -65,18 +68,48 @@ test('acceptance handler delegates at inclusive start and tracks the exclusive e
   assert.deepEqual(observations, Array.from({ length: 16 }, (_, index) => start + policy.intervalMs * index));
 });
 
-test('policy v1 admits a scheduled slot until the exact exclusive 15-minute boundary', async (t) => {
+test('hosted smoke timestamp at +40 seconds resolves to the approved slot', async (t) => {
+  const slot = 1_797_001_200_000;
+  const scheduledTime = 1_797_001_240_000;
+  const observedAt = 1_797_001_240_926;
+  const smoke = {
+    DB: db, OPEN_METEO_LIVE: 'false',
+    ACCEPTANCE_START_UTC: '2026-12-11T15:00:00Z', ACCEPTANCE_EXPIRY_UTC: '2026-12-11T15:18:00Z',
+  };
+  const log = t.mock.method(console, 'info', () => {});
+  const delegate = t.mock.fn(async () => ({
+    status: 'finished' as const, slot, calls: 0, jobs: [], maintenance: [], failures: [],
+  }));
+  const handler = createAcceptanceHandler(() => observedAt, delegate);
+  await handler({ ...event, scheduledTime }, smoke);
+  await handler({ ...event, scheduledTime: scheduledTime / 1000 }, smoke);
+
+  assert.equal(delegate.mock.callCount(), 1);
+  assert.deepEqual(delegate.mock.calls[0]!.arguments, [{ cron: policy.cron, scheduledTime: slot }, smoke]);
+  assert.deepEqual(log.mock.calls[0]!.arguments, [
+    'fdf4_acceptance_admitted', { cron: policy.cron, scheduledTime, observedAt, slot, offsetMs: 40_000 },
+  ]);
+  assert.equal(log.mock.calls[1]!.arguments[0], 'fdf4_acceptance_rejected');
+});
+
+test('policy v1 admits event and processing times only before the exact 15-minute boundary', async (t) => {
   const boundary = start + 15 * 60_000;
   let now = boundary - 1;
+  const log = t.mock.method(console, 'info', () => {});
   const delegate = t.mock.fn(async () => ({
     status: 'finished' as const, slot: start, calls: 0, jobs: [], maintenance: [], failures: [],
   }));
   const handler = createAcceptanceHandler(() => now, delegate);
-  await handler(event, { DB: db, ...bounds });
+  const env = { DB: db, ...bounds };
+  await handler({ ...event, scheduledTime: boundary - 1 }, env);
   assert.equal(delegate.mock.callCount(), 1);
   now = boundary;
-  await handler(event, { DB: db, ...bounds });
+  await handler({ ...event, scheduledTime: boundary }, env);
+  await handler(event, env);
   assert.equal(delegate.mock.callCount(), 1);
+  assert.deepEqual(log.mock.calls.slice(1).map(({ arguments: args }) => (args[1] as {reason: string}).reason), [
+    'event_outside_admission_window', 'slot_admission_expired',
+  ]);
 });
 
 test('smoke accepts exactly the full soft budget and rejects one millisecond less', async () => {

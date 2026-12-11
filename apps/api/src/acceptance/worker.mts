@@ -11,33 +11,46 @@ interface AcceptanceEnvironment {
 
 type Schedule = Pick<ScheduledController, 'cron' | 'scheduledTime'>;
 
-function rejection(controller: Schedule, env: AcceptanceEnvironment, now: number) {
+type Admission = { slot: number; reason?: never } | { reason: string; slot?: number };
+
+function decideAdmission({ cron, scheduledTime }: Schedule, env: AcceptanceEnvironment, now: number): Admission {
   const start = parseUtc(env.ACCEPTANCE_START_UTC);
   const expiry = parseUtc(env.ACCEPTANCE_EXPIRY_UTC);
   const live = env.OPEN_METEO_LIVE;
   if ((live !== 'true' && live !== 'false') || start === undefined || expiry === undefined ||
-      start < 0 || start % policy.intervalMs !== 0) return 'invalid_configuration';
+      start < 0 || start % policy.intervalMs !== 0) return { reason: 'invalid_configuration' };
   const duration = expiry - start;
   // Smoke authorizes one slot, with up to the v1 admission window plus its execution budget.
   if (live === 'true' ? duration !== liveWindowMs :
       duration < policy.softBudgetMs || duration > policy.startWindowMs + policy.softBudgetMs) {
-    return 'invalid_configuration';
+    return { reason: 'invalid_configuration' };
   }
-  if (now < start) return 'before_start';
-  if (now >= expiry) return 'expired';
-  const slot = controller.scheduledTime;
-  if (slot < start || slot >= expiry || !acceptsSlot(controller.cron, slot, now)) return 'invalid_slot';
-  if (expiry - now < policy.softBudgetMs) return 'insufficient_budget';
+  if (now < start) return { reason: 'before_start' };
+  if (now >= expiry) return { reason: 'expired' };
+  if (cron !== policy.cron) return { reason: 'invalid_cron' };
+  if (!Number.isSafeInteger(scheduledTime) || scheduledTime < 0) return { reason: 'invalid_scheduled_time' };
+
+  const slot = scheduledTime - scheduledTime % policy.intervalMs;
+  if (slot < start || slot >= expiry) return { reason: 'slot_outside_window', slot };
+  if (scheduledTime > now) return { reason: 'scheduled_time_in_future', slot };
+  if (scheduledTime - slot >= policy.startWindowMs) return { reason: 'event_outside_admission_window', slot };
+  if (!acceptsSlot(cron, slot, now)) return { reason: 'slot_admission_expired', slot };
+  if (expiry - now < policy.softBudgetMs) return { reason: 'insufficient_budget', slot };
+  return { slot };
 }
 
 export function createAcceptanceHandler(now = Date.now, ingest = createScheduledHandler()) {
   return async (controller: Schedule, env: AcceptanceEnvironment) => {
-    const reason = rejection(controller, env, now());
-    if (reason) {
-      console.info('fdf4_acceptance_rejected', reason);
+    const observedAt = now();
+    const { cron, scheduledTime } = controller;
+    const { reason, slot } = decideAdmission(controller, env, observedAt);
+    const timing = { cron, scheduledTime, observedAt, slot, offsetMs: slot === undefined ? undefined : scheduledTime - slot };
+    if (reason !== undefined) {
+      console.info('fdf4_acceptance_rejected', { ...timing, reason });
       return;
     }
-    await ingest(controller, env);
+    console.info('fdf4_acceptance_admitted', timing);
+    await ingest({ cron, scheduledTime: slot }, env);
   };
 }
 
