@@ -23,3 +23,6 @@ coverage/
 
 # Generated Academy assets
 /apps/web/public/academy-content/
+
+# Materialized FDF-4 configuration and local dry-run copy
+/apps/api/wrangler.acceptance.local-*.json

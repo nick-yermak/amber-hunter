@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "issue": "https://github.com/nick-yermak/amber-hunter/issues/61",
+  "archiveId": null,
+  "createdAtUtc": null,
+  "git": { "base": null, "head": null, "tree": null, "pr": null, "ci": null, "review": null },
+  "tools": {},
+  "approvals": { "phaseA": null, "gateA": null, "materializedCandidate": null, "preDeploymentSecurity": null, "gateB": null, "gateC": null, "preMergeSecurity": null, "shutdownOperator": null },
+  "cloudflare": { "accountId": null, "plan": null, "worker": null, "databaseName": null, "databaseId": null, "binding": "DB" },
+  "candidate": { "bundleSha256": null, "configTemplateSha256": null, "materializedConfigSha256": null, "migrationSha256": {} },
+  "deployments": [],
+  "sources": { "configurationVersions": {}, "snapshotSchemaVersion": 1, "operationalPolicyVersion": 1 },
+  "window": { "smokeSlotUtc": null, "liveStartUtc": null, "liveExpiryUtc": null, "warmUpThroughUtc": null, "checkpointsUtc": [], "expectedSlotsUtc": [] },
+  "slotLedger": "runtime/slots.csv",
+  "metadata": { "ledger": "metadata/capture/attempts.ndjson", "attempts": null, "gaps": [], "fieldSemanticsEvidence": null },
+  "geography": { "coastline": null, "nativeMask": null },
+  "licensing": { "internal": null, "archive": null, "publicPortfolio": null },
+  "cleanup": { "providerDisabledAtUtc": null, "cronRemovedAtUtc": null, "quiescenceVerifiedAtUtc": null, "deletedAtUtc": null },
+  "outcomes": { "experiment": null, "technical": null, "engineDesign": null, "productionRelease": null, "gates": {} },
+  "artifacts": [],
+  "limitations": [],
+  "checksumsFile": "SHA256SUMS"
+}
