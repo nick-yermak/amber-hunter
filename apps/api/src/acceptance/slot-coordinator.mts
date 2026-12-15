@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createIngestionStore } from '../ingestion/ingestion-store.mts';
 import type { Claim, IngestionFence } from '../ingestion/ingestion-store.mts';
-import { configurations, acceptsSlot, policy } from '../ingestion/policy.mts';
+import { configurations, acceptsSlot, policy, runId } from '../ingestion/policy.mts';
 import type { ProviderRuntime } from '../ingestion/provider.mts';
 import { delay } from '../ingestion/provider.mts';
 import { databaseFailure, ingestScheduled, maxJobCalls } from '../ingestion/scheduled.mts';
@@ -140,10 +140,15 @@ export class AcceptanceSlot extends DurableObject<CoordinatorEnv> {
   async #reconcile(part: Part, fence: IngestionFence) {
     const store = createIngestionStore(this.env.DB, this.databaseClock(), fence);
     const rows = await this.#groupCall(part, fence, () => store.progress(groups[part], fence.slot));
+    const expected = new Set(groups[part].map(config => runId(config, fence.slot)));
     const recovered = new Map<string, Claim | 'terminal'>();
     for (const row of rows) {
-      if (row.state === 'PENDING') continue;
+      if (!expected.delete(row.id)) return null;
       const token = this.#savedToken(row.id);
+      if (row.state === 'PENDING') {
+        if (token !== undefined || row.owner_token !== null || row.expires_at_ms !== null) return null;
+        continue;
+      }
       if (!token || row.owner_token !== token) return null;
       if (row.state === 'COMPLETED' || row.state === 'FAILED') {
         recovered.set(row.id, 'terminal');
@@ -153,7 +158,7 @@ export class AcceptanceSlot extends DurableObject<CoordinatorEnv> {
         return null;
       }
     }
-    return recovered;
+    return expected.size === 0 ? recovered : null;
   }
 
   async #publishRecovery(intent: Intent, part: Part): Promise<Outcome> {

@@ -209,6 +209,47 @@ test('SQLite DO acceptance coordinator uses a real local Alarm and local D1', as
       assertBudget(await f.stub.inspect(), 17);
     });
 
+    for (const damage of ['deleted', 'reset to PENDING'] as const) {
+      await run(`reconciliation stops after restart if a completed job was ${damage}`, 'lost-claim', async f => {
+        assert.equal(await f.stub.admit(intent), true);
+        assert.equal(await f.stub.deliver(1), 'complete');
+        assert.equal(await f.stub.deliver(0), 'recoverable');
+        const id = runId(configurations[0]!, slot);
+        assert.equal((await rows(f.db)).find(row => row.id === id)?.state, 'FAILED');
+        const before = await f.stub.inspect();
+        assertBudget(before, 16);
+        assert.equal(before.groups[0].permit, 1);
+        const boot = before.boot;
+
+        const damageSql = damage === 'deleted' ? 'DELETE FROM ingestion_runs WHERE id = ?' : `
+          UPDATE ingestion_runs SET state = 'PENDING', owner_token = NULL, claimed_at_ms = NULL,
+            expires_at_ms = NULL, finished_at_ms = NULL, attempts = NULL, outcome = NULL, finalization_token = NULL
+          WHERE id = ?
+        `;
+        assert.equal((await f.db.prepare(damageSql).bind(id).run()).meta.changes, 1);
+        const damagedRows = (await rows(f.db)).map(row => ({ ...row }));
+
+        await f.restart();
+        const outcome = await eventually(async () => {
+          const info = await f.stub.inspect();
+          if (info.alarm !== null || info.sends < 18) return;
+          if (info.groups[0].state === 'done') return 'complete';
+          return f.stub.deliver(0);
+        }, status => status === 'ambiguous' || status === 'complete');
+        assert.equal(outcome, 'ambiguous');
+        const after = await f.stub.inspect();
+        assert.notEqual(after.boot, boot);
+        assert.equal(after.control.generation, 2);
+        assert.deepEqual(after.groups[0], { state: 'active', permit: 0, charged: 7 });
+        assertBudget(after, 18); // Only the new fence and one reconciliation read followed restart.
+        assert.deepEqual(await rows(f.db), damagedRows);
+        const retries = await Promise.all(Array.from({ length: 16 }, () => f.stub.deliver(0)));
+        assert.ok(retries.every(status => status === 'ambiguous'));
+        assertBudget(await f.stub.inspect(), 18);
+        assert.deepEqual(await rows(f.db), damagedRows);
+      });
+    }
+
     await run('missing group recovers after restart', 'normal', async f => {
       assert.equal(await f.stub.admit(intent), true);
       assert.equal(await f.stub.deliver(1), 'complete');
