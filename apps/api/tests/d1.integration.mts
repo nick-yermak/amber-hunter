@@ -220,7 +220,7 @@ test('migrated local D1 snapshot store', async (t) => {
       assert.deepEqual(await reapplied.getById(weather.id), weather);
       assert.deepEqual(await reapplied.getById(marine.id), marine);
       const { results } = await proxy.env.DB.prepare('SELECT name FROM d1_migrations ORDER BY id').all();
-      assert.deepEqual(results.map(({ name }) => name), ['0001_source_snapshots.sql', '0002_operational_ingestion.sql']);
+      assert.deepEqual(results.map(({ name }) => name), ['0001_source_snapshots.sql', '0002_operational_ingestion.sql', '0003_ingestion_slot_fences.sql']);
     });
   } finally {
     try {

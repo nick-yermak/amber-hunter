@@ -49,11 +49,11 @@ export const pruneSnapshotsSql = `
   )
 `;
 
-const eligibleReferenceSql = `
+const eligibleReferenceSql = (predicate: string) => `
   INSERT INTO last_eligible_snapshots
     (configuration_id, configuration_version, snapshot_id, scheduled_at_ms, fetched_at, latitude, longitude, model, model_origin)
   SELECT configuration_id, configuration_version, snapshot_id, scheduled_at_ms, ?1, ?2, ?3, ?4, ?5
-  FROM ingestion_runs WHERE id = ?6 AND finalization_token = ?7 AND outcome = 'eligible'
+  FROM ingestion_runs WHERE id = ?6 AND finalization_token = ?7 AND outcome = 'eligible' ${predicate}
   ON CONFLICT(configuration_id, configuration_version) DO UPDATE SET
     snapshot_id = excluded.snapshot_id, scheduled_at_ms = excluded.scheduled_at_ms, fetched_at = excluded.fetched_at,
     model = COALESCE(last_eligible_snapshots.model, excluded.model),
@@ -85,7 +85,27 @@ interface SavedResult {
   payload: string | null;
 }
 
-export function createIngestionStore(db: D1Database, timeOverride: (() => number) | null = null) {
+export interface IngestionFence {
+  readonly slot: number;
+  readonly generation: number;
+}
+
+export interface IngestionProgress {
+  readonly id: string;
+  readonly state: string;
+  readonly owner_token: string | null;
+  readonly expires_at_ms: number | null;
+}
+
+export function createIngestionStore(
+  db: D1Database,
+  timeOverride: (() => number) | null = null,
+  fence?: IngestionFence,
+) {
+  const predicate = fence ?
+    'AND EXISTS (SELECT 1 FROM ingestion_slot_fences WHERE slot = ? AND generation = ?)' : '';
+  const authority = fence ? [fence.slot, fence.generation] : [];
+
   function timestamp() {
     return timeOverride?.() ?? null;
   }
@@ -96,10 +116,10 @@ export function createIngestionStore(db: D1Database, timeOverride: (() => number
         INSERT INTO ingestion_runs
           (id, source_kind, configuration_id, configuration_version, scheduled_at_ms, start_before_ms, state)
         SELECT ?2, ?3, ?4, ?5, ?6, ?7, 'PENDING'
-        WHERE ${databaseTime} >= ?6 AND ${databaseTime} < ?7
+        WHERE ${databaseTime} >= ?6 AND ${databaseTime} < ?7 ${predicate}
         ON CONFLICT(configuration_id, configuration_version, scheduled_at_ms) DO NOTHING
       `).bind(timestamp(), runId(config, slot), config.source.kind, config.point.id, config.point.version,
-        slot, slot + policy.startWindowMs)));
+        slot, slot + policy.startWindowMs, ...authority)));
     },
 
     async claim(id: string, token: string): Promise<Claim | null> {
@@ -107,26 +127,36 @@ export function createIngestionStore(db: D1Database, timeOverride: (() => number
         UPDATE ingestion_runs SET state = 'RUNNING', owner_token = ?3,
           claimed_at_ms = ${databaseTime}, expires_at_ms = ${databaseTime} + ?4
         WHERE id = ?2 AND state = 'PENDING' AND scheduled_at_ms <= ${databaseTime}
-          AND ${databaseTime} < start_before_ms
+          AND ${databaseTime} < start_before_ms ${predicate}
         RETURNING expires_at_ms
-      `).bind(timestamp(), id, token, policy.claimLifetimeMs).first<{ expires_at_ms: number }>();
+      `).bind(timestamp(), id, token, policy.claimLifetimeMs, ...authority).first<{ expires_at_ms: number }>();
       return row === null ? null : { id, token, expiresAt: row.expires_at_ms };
     },
 
     async confirmClaim(id: string, token: string): Promise<Claim | null> {
       const row = await db.prepare(`
         SELECT expires_at_ms FROM ingestion_runs WHERE id = ?2 AND state = 'RUNNING'
-          AND owner_token = ?3 AND expires_at_ms > ${databaseTime}
-      `).bind(timestamp(), id, token).first<{ expires_at_ms: number }>();
+          AND owner_token = ?3 AND expires_at_ms > ${databaseTime} ${predicate}
+      `).bind(timestamp(), id, token, ...authority).first<{ expires_at_ms: number }>();
       return row === null ? null : { id, token, expiresAt: row.expires_at_ms };
+    },
+
+    async progress(configs: readonly IngestionConfiguration[], slot: number) {
+      const ids = configs.map(config => runId(config, slot));
+      const rows = await db.prepare(`
+        SELECT id, state, owner_token, expires_at_ms
+        FROM ingestion_runs WHERE scheduled_at_ms = ? AND id IN (${ids.map(() => '?').join(', ')}) ${predicate}
+      `).bind(slot, ...ids, ...authority).all<IngestionProgress>();
+      if (!rows.success) throw new Error('D1 did not confirm reconciliation');
+      return rows.results;
     },
 
     expire() {
       return db.prepare(`
         UPDATE ingestion_runs SET state = 'ABANDONED', finished_at_ms = ${databaseTime},
           outcome = CASE WHEN state = 'PENDING' THEN 'start_expired' ELSE 'owner_expired' END
-        WHERE id IN (${expiredRunsSql})
-      `).bind(timestamp(), policy.maintenanceLimit).run();
+        WHERE id IN (${expiredRunsSql}) ${predicate}
+      `).bind(timestamp(), policy.maintenanceLimit, ...authority).run();
     },
 
     prepareFinalization(claim: Claim, config: IngestionConfiguration, outcome: ProviderOutcome) {
@@ -159,26 +189,26 @@ export function createIngestionStore(db: D1Database, timeOverride: (() => number
                   AND configuration_version = ingestion_runs.configuration_version
               ), 'eligible') ELSE ?10 END
             WHERE id = ?2 AND state = 'RUNNING' AND owner_token = ?3 AND expires_at_ms > ${databaseTime}
-              AND source_kind = ?15 AND configuration_id = ?16 AND configuration_version = ?17
+              AND source_kind = ?15 AND configuration_id = ?16 AND configuration_version = ?17 ${predicate}
           `).bind(timestamp(), claim.id, claim.token, marker, expectedState, attempts,
             result.status, snapshot ? policy.version : null, snapshotId, reason, latitude, longitude,
-            model?.value ?? null, model?.origin ?? null, config.source.kind, config.point.id, config.point.version);
+            model?.value ?? null, model?.origin ?? null, config.source.kind, config.point.id, config.point.version, ...authority);
           const statements = [transition];
           if (snapshot) {
             statements.push(db.prepare(`
               INSERT INTO source_snapshots (${snapshotColumns})
-              SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM ingestion_runs WHERE id = ? AND finalization_token = ?
-            `).bind(...snapshot.values, claim.id, marker));
-            statements.push(db.prepare(eligibleReferenceSql).bind(snapshot.payload.fetchedAt, latitude, longitude,
-              model?.value ?? null, model?.origin ?? null, claim.id, marker));
+              SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM ingestion_runs WHERE id = ? AND finalization_token = ? ${predicate}
+            `).bind(...snapshot.values, claim.id, marker, ...authority));
+            statements.push(db.prepare(eligibleReferenceSql(predicate)).bind(snapshot.payload.fetchedAt, latitude, longitude,
+              model?.value ?? null, model?.origin ?? null, claim.id, marker, ...authority));
             // An eligible older slot can establish model evidence without advancing the selected snapshot.
             if (model?.value != null) {
               statements.push(db.prepare(`
                 UPDATE last_eligible_snapshots SET model = ?, model_origin = ?
                 WHERE configuration_id = ? AND configuration_version = ? AND model IS NULL
                   AND EXISTS (SELECT 1 FROM ingestion_runs WHERE id = ? AND finalization_token = ?
-                    AND outcome = 'eligible')
-              `).bind(model.value, model.origin, config.point.id, config.point.version, claim.id, marker));
+                    AND outcome = 'eligible') ${predicate}
+              `).bind(model.value, model.origin, config.point.id, config.point.version, claim.id, marker, ...authority));
             }
           }
           const [changed] = await db.batch(statements);
@@ -190,8 +220,8 @@ export function createIngestionStore(db: D1Database, timeOverride: (() => number
           const row = await db.prepare(`
             SELECT state, owner_token, expires_at_ms, attempts, http_status, outcome, snapshot_id, payload
             FROM ingestion_runs LEFT JOIN source_snapshots ON source_snapshots.id = ingestion_runs.snapshot_id
-            WHERE ingestion_runs.id = ?
-          `).bind(claim.id).first<SavedResult>();
+            WHERE ingestion_runs.id = ? ${predicate}
+          `).bind(claim.id, ...authority).first<SavedResult>();
           if (!row || row.owner_token !== claim.token || row.state === 'ABANDONED') return 'rejected';
           if (row.state === 'RUNNING') return 'still_owned';
           const compatibleReason = row.outcome === reason ||
@@ -227,8 +257,8 @@ export function createIngestionStore(db: D1Database, timeOverride: (() => number
       const cutoffMs = now - policy.retentionSeconds * 1_000;
       const cutoffSeconds = Math.ceil(cutoffMs / 1_000);
       return db.batch([
-        db.prepare(pruneRunsSql).bind(cutoffSeconds, cutoffMs, policy.maintenanceLimit),
-        db.prepare(pruneSnapshotsSql).bind(cutoffSeconds, cutoffMs, policy.maintenanceLimit),
+        db.prepare(`${pruneRunsSql} ${predicate}`).bind(cutoffSeconds, cutoffMs, policy.maintenanceLimit, ...authority),
+        db.prepare(`${pruneSnapshotsSql} ${predicate}`).bind(cutoffSeconds, cutoffMs, policy.maintenanceLimit, ...authority),
       ]);
     },
   };
