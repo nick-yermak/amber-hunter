@@ -2,6 +2,12 @@
 
 [Issue #61](https://github.com/nick-yermak/amber-hunter/issues/61) supplies the approved phases, thresholds, budgets and Hard Stop Matrix. Phase A uses local fixtures and public documentation. The command blocks under Gates A, B and C are proposals. Verify each authorization and resource identity before running its commands. The owner performs the pre-deployment and final pre-merge security reviews.
 
+## Provider-disabled coordinator candidate
+
+[ADR-008](../../adr/ADR-008.md) describes the draft SQLite Durable Object candidate. Its inert template, `apps/api/wrangler.acceptance-coordinator.template.json`, adds a private coordinator binding and the `0003_ingestion_slot_fences.sql` local migration. The existing command blocks below apply to the previously reviewed scheduled-only revision and its two-migration evidence package. Before any hosted coordinator work, prepare and obtain approval for a separate, exact revision and Gate A package covering the coordinator, all three migrations, metered CPU and evidence capture. Gate B remains closed.
+
+Run `node --test apps/api/tests/slot-coordinator.test.mts` from the repository root for offline verification.
+
 ## Phase A candidate and archive
 
 Use Node 24.22.3, pnpm 10.34.9 and pinned Wrangler 4.172.1. From `apps/api` in the exact reviewed checkout, set `FDF4_ARCHIVE` to an absolute, private directory outside the repository. Create it with mode 0700. All blocks assume a single shell session in `apps/api`. Keep computed values and account-specific evidence private. Use a fresh output directory for each dry run.

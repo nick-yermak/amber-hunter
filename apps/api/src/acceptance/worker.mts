@@ -2,18 +2,21 @@ import { acceptsSlot, policy } from '../ingestion/policy.mts';
 import { createScheduledHandler } from '../ingestion/scheduled.mts';
 import { liveWindowMs, parseUtc } from './window.mts';
 
-interface AcceptanceEnvironment {
-  readonly DB: D1Database;
+interface AcceptanceWindow {
   readonly OPEN_METEO_LIVE?: string;
   readonly ACCEPTANCE_START_UTC?: string;
   readonly ACCEPTANCE_EXPIRY_UTC?: string;
+}
+
+interface AcceptanceEnvironment extends AcceptanceWindow {
+  readonly DB: D1Database;
 }
 
 type Schedule = Pick<ScheduledController, 'cron' | 'scheduledTime'>;
 
 type Admission = { slot: number; reason?: never } | { reason: string; slot?: number };
 
-function decideAdmission({ cron, scheduledTime }: Schedule, env: AcceptanceEnvironment, now: number): Admission {
+function decideAdmission({ cron, scheduledTime }: Schedule, env: AcceptanceWindow, now: number): Admission {
   const start = parseUtc(env.ACCEPTANCE_START_UTC);
   const expiry = parseUtc(env.ACCEPTANCE_EXPIRY_UTC);
   const live = env.OPEN_METEO_LIVE;
@@ -39,18 +42,22 @@ function decideAdmission({ cron, scheduledTime }: Schedule, env: AcceptanceEnvir
   return { slot };
 }
 
+export function admitAcceptanceSlot(controller: Schedule, env: AcceptanceWindow, observedAt: number) {
+  const { cron, scheduledTime } = controller;
+  const { reason, slot } = decideAdmission(controller, env, observedAt);
+  const timing = { cron, scheduledTime, observedAt, slot, offsetMs: slot === undefined ? undefined : scheduledTime - slot };
+  if (reason !== undefined) {
+    console.info('fdf4_acceptance_rejected', { ...timing, reason });
+    return;
+  }
+  console.info('fdf4_acceptance_admitted', timing);
+  return slot;
+}
+
 export function createAcceptanceHandler(now = Date.now, ingest = createScheduledHandler()) {
   return async (controller: Schedule, env: AcceptanceEnvironment) => {
-    const observedAt = now();
-    const { cron, scheduledTime } = controller;
-    const { reason, slot } = decideAdmission(controller, env, observedAt);
-    const timing = { cron, scheduledTime, observedAt, slot, offsetMs: slot === undefined ? undefined : scheduledTime - slot };
-    if (reason !== undefined) {
-      console.info('fdf4_acceptance_rejected', { ...timing, reason });
-      return;
-    }
-    console.info('fdf4_acceptance_admitted', timing);
-    await ingest({ cron, scheduledTime: slot }, env);
+    const slot = admitAcceptanceSlot(controller, env, now());
+    if (slot !== undefined) await ingest({ cron: controller.cron, scheduledTime: slot }, env);
   };
 }
 

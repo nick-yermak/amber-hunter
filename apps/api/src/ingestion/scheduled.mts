@@ -1,13 +1,15 @@
 import { createIngestionStore } from './ingestion-store.mts';
-import type { Claim, Finalization } from './ingestion-store.mts';
+import type { Claim, Finalization, IngestionFence } from './ingestion-store.mts';
 import { acceptsSlot, configurations, policy, runId } from './policy.mts';
+import type { IngestionConfiguration } from './policy.mts';
 import { delay, retrieve } from './provider.mts';
 import type { ProviderFailureCode, ProviderRuntime } from './provider.mts';
 
 type Store = ReturnType<typeof createIngestionStore>;
 type PreparedFinalization = ReturnType<Store['prepareFinalization']>;
 type D1Failure = 'd1_quota' | 'd1_failure';
-type Report = {
+export type IngestionReport = {
+  checkpoint?: 'quiescent';
   status: 'invalid_schedule' | 'finished' | D1Failure;
   slot: number | null;
   calls: number;
@@ -22,31 +24,49 @@ type Report = {
 };
 
 interface Dependencies extends ProviderRuntime {
-  readonly token: () => string;
+  readonly token: (id: string) => string;
   readonly databaseClock?: () => number;
 }
 
-const maxJobCalls = 6; // Claim, possible claim readback, and two write/readback pairs.
+export interface IngestionGroup {
+  readonly configurations: readonly IngestionConfiguration[];
+  readonly logicalStarted: number;
+  readonly fence: IngestionFence;
+  readonly remainingCalls: () => number;
+  readonly call: <T>(action: () => Promise<T>) => Promise<T>;
+  readonly recovered: ReadonlyMap<string, Claim | 'terminal'>;
+  readonly yieldBeforeProvider: () => boolean | Promise<boolean>;
+}
 
-function databaseFailure(error: unknown): D1Failure {
+export const maxJobCalls = 6; // Claim, possible claim readback, and two write/readback pairs.
+
+export function databaseFailure(error: unknown): D1Failure {
   const message = error instanceof Error ? error.message : '';
   return /quota|daily limit|storage limit|SQLITE_FULL|too many (rows|queries|requests)/i.test(message)
     ? 'd1_quota' : 'd1_failure';
 }
 
-export async function ingestScheduled(db: D1Database, cron: string, slot: number, deps: Dependencies): Promise<Report> {
+export async function ingestScheduled(
+  db: D1Database,
+  cron: string,
+  slot: number,
+  deps: Dependencies,
+  group?: IngestionGroup,
+): Promise<IngestionReport> {
   const started = deps.now();
-  const report: Report = { status: 'finished', slot, calls: 0, jobs: [], maintenance: [], failures: [] };
+  const report: IngestionReport = { status: 'finished', slot, calls: 0, jobs: [], maintenance: [], failures: [] };
   if (!acceptsSlot(cron, slot, started)) return { ...report, status: 'invalid_schedule', slot: null };
-  const softDeadline = started + policy.softBudgetMs;
-  const store = createIngestionStore(db, deps.databaseClock);
+  const softDeadline = (group?.logicalStarted ?? started) + policy.softBudgetMs;
+  const selected = group?.configurations ?? configurations;
+  const store = createIngestionStore(db, deps.databaseClock, group?.fence);
+  const remaining = () => group?.remainingCalls() ?? policy.maxD1Calls - report.calls;
   let quota = false;
 
   async function call<T>(action: () => Promise<T>): Promise<T> {
-    if (report.calls >= policy.maxD1Calls) throw new Error('D1 application call budget exhausted');
+    if (remaining() <= 0) throw new Error('D1 application call budget exhausted');
     report.calls++;
     try {
-      return await action();
+      return await (group ? group.call(action) : action());
     } catch (error) {
       const code = databaseFailure(error);
       report.failures.push(code);
@@ -76,7 +96,7 @@ export async function ingestScheduled(db: D1Database, cron: string, slot: number
   }
 
   async function maintain(name: 'expire' | 'prune') {
-    if (quota || deps.now() >= softDeadline || report.calls >= policy.maxD1Calls) return;
+    if (quota || deps.now() >= softDeadline || remaining() <= 0) return;
     try {
       await call(async () => {
         if (name === 'expire') await store.expire();
@@ -95,39 +115,59 @@ export async function ingestScheduled(db: D1Database, cron: string, slot: number
     return report;
   }
   try {
-    await call(() => store.initialize(configurations, slot));
+    await call(() => store.initialize(selected, slot));
   } catch {
     return { ...report, status: quota ? 'd1_quota' : 'd1_failure' };
   }
 
   const suppressedUntil = new Map<string, number>();
-  for (const config of configurations) {
+  for (const config of selected) {
     const now = deps.now();
     if (quota || now + policy.attemptTimeoutMs > softDeadline ||
-        !acceptsSlot(cron, slot, now) || policy.maxD1Calls - report.calls < maxJobCalls) break;
+        !acceptsSlot(cron, slot, now) || remaining() < maxJobCalls) break;
     const id = runId(config, slot);
-    const token = deps.token();
+    const previous = group?.recovered.get(id);
+    if (previous === 'terminal') {
+      report.jobs.push({ id, state: 'committed' });
+      continue;
+    }
+    const token = previous?.token ?? deps.token(id);
     let claim: Claim | null;
+    let claimConfirmedByReadback = false;
     try {
-      claim = await call(() => store.claim(id, token));
+      claim = previous ?? await call(() => store.claim(id, token));
     } catch {
       try {
+        if (group && quota) break;
         claim = await call(() => store.confirmClaim(id, token));
+        claimConfirmedByReadback = claim !== null;
         if (!claim) {
           report.jobs.push({ id, state: 'uncertain_claim' });
+          if (group) break;
           continue;
         }
       } catch {
         report.jobs.push({ id, state: 'uncertain_claim' });
+        if (group) break;
         continue;
       }
     }
     if (!claim) {
       report.jobs.push({ id, state: 'skipped' });
+      if (group) break;
       continue;
     }
     if (quota) {
       report.jobs.push({ id, state: 'uncertain_claim' });
+      break;
+    }
+    // After a lost claim response, an authoritative readback can prove that the
+    // claim exists. Yield that claim before starting any provider work.
+    if (group && (claimConfirmedByReadback || deps.now() + policy.attemptTimeoutMs > softDeadline ||
+        await group.yieldBeforeProvider())) {
+      if (!report.maintenance.length && report.jobs.every(job => job.state === 'committed')) {
+        report.checkpoint = 'quiescent';
+      }
       break;
     }
     const provider = await retrieve(deps, config, `snapshot:${id}`, Math.min(softDeadline, claim.expiresAt), suppressedUntil);
@@ -135,8 +175,9 @@ export async function ingestScheduled(db: D1Database, cron: string, slot: number
     report.jobs.push({
       id, state, attempts: provider.attempts, provider: provider.result.ok ? 'normalized' : provider.result.code,
     });
+    if (group && state !== 'committed') break;
   }
-  await maintain('prune');
+  if (!report.checkpoint) await maintain('prune');
   if (quota) report.status = 'd1_quota';
   else if (report.maintenance.length || report.jobs.some(({ state }) => state === 'uncertain' || state === 'uncertain_claim')) {
     report.status = 'd1_failure';
