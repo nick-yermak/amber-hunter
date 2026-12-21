@@ -209,7 +209,20 @@ test('SQLite DO acceptance coordinator uses a real local Alarm and local D1', as
       assertBudget(await f.stub.inspect(), 17);
     });
 
-    for (const damage of ['deleted', 'reset to PENDING'] as const) {
+    const recoveryDamage = {
+      deleted: 'DELETE FROM ingestion_runs WHERE id = ?',
+      'reset to PENDING': `
+        UPDATE ingestion_runs SET state = 'PENDING', owner_token = NULL, claimed_at_ms = NULL,
+          expires_at_ms = NULL, finished_at_ms = NULL, attempts = NULL, outcome = NULL, finalization_token = NULL
+        WHERE id = ?
+      `,
+      'reset to RUNNING with its original lease': `
+        UPDATE ingestion_runs SET state = 'RUNNING', finished_at_ms = NULL,
+          attempts = NULL, outcome = NULL, finalization_token = NULL
+        WHERE id = ?
+      `,
+    };
+    for (const [damage, damageSql] of Object.entries(recoveryDamage)) {
       await run(`reconciliation stops after restart if a completed job was ${damage}`, 'lost-claim', async f => {
         assert.equal(await f.stub.admit(intent), true);
         assert.equal(await f.stub.deliver(1), 'complete');
@@ -221,13 +234,11 @@ test('SQLite DO acceptance coordinator uses a real local Alarm and local D1', as
         assert.equal(before.groups[0].permit, 1);
         const boot = before.boot;
 
-        const damageSql = damage === 'deleted' ? 'DELETE FROM ingestion_runs WHERE id = ?' : `
-          UPDATE ingestion_runs SET state = 'PENDING', owner_token = NULL, claimed_at_ms = NULL,
-            expires_at_ms = NULL, finished_at_ms = NULL, attempts = NULL, outcome = NULL, finalization_token = NULL
-          WHERE id = ?
-        `;
         assert.equal((await f.db.prepare(damageSql).bind(id).run()).meta.changes, 1);
-        const damagedRows = (await rows(f.db)).map(row => ({ ...row }));
+        const jobRows = async () => (await f.db.prepare(
+          'SELECT * FROM ingestion_runs WHERE scheduled_at_ms = ? ORDER BY id',
+        ).bind(slot).all()).results.map(row => ({ ...row }));
+        const damagedRows = await jobRows();
 
         await f.restart();
         const outcome = await eventually(async () => {
@@ -242,11 +253,11 @@ test('SQLite DO acceptance coordinator uses a real local Alarm and local D1', as
         assert.equal(after.control.generation, 2);
         assert.deepEqual(after.groups[0], { state: 'active', permit: 0, charged: 7 });
         assertBudget(after, 18); // Only the new fence and one reconciliation read followed restart.
-        assert.deepEqual(await rows(f.db), damagedRows);
+        assert.deepEqual(await jobRows(), damagedRows);
         const retries = await Promise.all(Array.from({ length: 16 }, () => f.stub.deliver(0)));
         assert.ok(retries.every(status => status === 'ambiguous'));
         assertBudget(await f.stub.inspect(), 18);
-        assert.deepEqual(await rows(f.db), damagedRows);
+        assert.deepEqual(await jobRows(), damagedRows);
       });
     }
 

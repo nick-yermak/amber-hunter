@@ -140,25 +140,32 @@ export class AcceptanceSlot extends DurableObject<CoordinatorEnv> {
   async #reconcile(part: Part, fence: IngestionFence) {
     const store = createIngestionStore(this.env.DB, this.databaseClock(), fence);
     const rows = await this.#groupCall(part, fence, () => store.progress(groups[part], fence.slot));
-    const expected = new Set(groups[part].map(config => runId(config, fence.slot)));
+    if (rows.length !== groups[part].length) return null;
+    const byId = new Map(rows.map(row => [row.id, row]));
     const recovered = new Map<string, Claim | 'terminal'>();
-    for (const row of rows) {
-      if (!expected.delete(row.id)) return null;
-      const token = this.#savedToken(row.id);
+    // A permit records one yielded claim between a terminal prefix and a pending suffix.
+    let hasRunning = false;
+    for (const config of groups[part]) {
+      const id = runId(config, fence.slot);
+      const row = byId.get(id);
+      if (!row) return null;
+      const token = this.#savedToken(id);
       if (row.state === 'PENDING') {
-        if (token !== undefined || row.owner_token !== null || row.expires_at_ms !== null) return null;
+        if (!hasRunning || token !== undefined || row.owner_token !== null || row.expires_at_ms !== null) return null;
         continue;
       }
       if (!token || row.owner_token !== token) return null;
+      if (hasRunning) return null;
       if (row.state === 'COMPLETED' || row.state === 'FAILED') {
-        recovered.set(row.id, 'terminal');
+        recovered.set(id, 'terminal');
       } else if (row.state === 'RUNNING' && row.expires_at_ms !== null && row.expires_at_ms > this.now()) {
-        recovered.set(row.id, { id: row.id, token, expiresAt: row.expires_at_ms });
+        hasRunning = true;
+        recovered.set(id, { id, token, expiresAt: row.expires_at_ms });
       } else {
         return null;
       }
     }
-    return expected.size === 0 ? recovered : null;
+    return hasRunning ? recovered : null;
   }
 
   async #publishRecovery(intent: Intent, part: Part): Promise<Outcome> {
