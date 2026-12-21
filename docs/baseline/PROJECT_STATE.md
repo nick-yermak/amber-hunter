@@ -1,8 +1,8 @@
 # Amber Hunter — Project State
 
-**Version:** 1.9
+**Version:** 1.10
 
-**Updated:** 2026-12-09
+**Updated:** 2026-12-10
 
 **Status:** Product implementation through AH-019 is merged. AH-020 weather and marine feasibility research and [documentation closeout #47](https://github.com/nick-yermak/amber-hunter/issues/47) are complete. AE-1 and AE-2 are complete as offline deliveries. The [AE-3 investigation](../harness/AE3_INVESTIGATION_REPORT.md) concluded, and the Owner deferred model-backed diagnostics and baseline execution under AE3-D5.
 
@@ -91,7 +91,7 @@ GitHub reported the remote head refs for PRs #36, #38, #40, #42, and #44 absent 
 
 ## Next product objective
 
-AH-020 weather and marine feasibility research is complete. The [feasibility assessment](../forecast/AH-020_FEASIBILITY_ASSESSMENT.md) records a Conditional GO for the Owner-approved [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). [FDF-3 (#59)](https://github.com/nick-yermak/amber-hunter/issues/59) is the current objective. It adds scheduled source ingestion, explicit operational eligibility and bounded retention to the local Worker and D1 foundation. FDF-4 owns source and deployed runtime acceptance. Live agent evaluations are outside MVP release prerequisites. See [Current Operational State](../harness/CURRENT_STATE.md) for the task handoff.
+AH-020 weather and marine feasibility research recorded a Conditional GO for the [Forecast Data Foundation Epic](../forecast/FORECAST_DATA_FOUNDATION_EPIC.md). [FDF-3 (#59)](https://github.com/nick-yermak/amber-hunter/issues/59) delivered scheduled source ingestion, explicit operational eligibility and bounded retention through [PR #60](https://github.com/nick-yermak/amber-hunter/pull/60) at `4ad971e094aafb4669130d9a4032248218bc52f5`. At FDF-4 preflight, local and live remote `main` matched this revision. [FDF-4 (#61)](https://github.com/nick-yermak/amber-hunter/issues/61) has Owner authorization for Phase A offline preparation. The [acceptance report](../forecast/FDF4_ACCEPTANCE_REPORT.md) records the pending Gate A and hosted evidence. Live agent evaluations remain outside MVP release prerequisites. See [Current Operational State](../harness/CURRENT_STATE.md) for the handoff.
 
 ## Documentation rules
 

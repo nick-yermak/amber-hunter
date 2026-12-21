@@ -117,3 +117,10 @@ The 30-day projection uses one run and one snapshot per source and beach every t
 The expiry query used range searches on `ingestion_runs_pending` and `ingestion_runs_running`, then sorted the bounded results. Snapshot retention used `source_snapshots_retention_time` with indexed lookups for replay protection, eligible references, and associated logs. Local tests removed a backlog in batches of 100 then 7 snapshots, and closed or removed expired-run backlogs in batches of 100 then 8.
 
 FDF-4 must verify returned-coordinate geography and marine mask suitability, multiple distinct model updates, real coverage and provider failure behavior, applicable terms and attribution, hosted CPU, D1 quotas and storage. Three-beach figures use the pilot configurations and ten-beach figures extrapolate the same per-beach pattern. Neither substitutes for deployed acceptance.
+
+
+## FDF-4 isolated acceptance
+
+[Phase A of Issue #61](https://github.com/nick-yermak/amber-hunter/issues/61) provides a separate [acceptance configuration template](wrangler.acceptance.template.json) and scheduled-only entry point. Its unmaterialized UTC bounds disable ingestion, and the template disables provider access and public routing. The local Worker and workflow above continue to use `wrangler.jsonc`.
+
+From the repository root, run `node --test apps/api/tests/acceptance-*.test.mts` for the acceptance guard and metadata tooling tests. The existing `corepack pnpm source-data:test` glob also runs them in the required CI job. The [acceptance runbook](../../docs/forecast/fdf4/RUNBOOK.md) records the offline dry run, materialization, evidence capture and owner authorization gates. Hosted acceptance remains pending.

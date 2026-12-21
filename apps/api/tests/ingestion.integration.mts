@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
+import { createAcceptanceHandler } from '../src/acceptance/worker.mts';
 import { createIngestionStore, expiredRunsSql, retainedSnapshotCandidatesSql } from '../src/ingestion/ingestion-store.mts';
 import { configurations, policy, runId, utcHour } from '../src/ingestion/policy.mts';
 import { createScheduledHandler, ingestScheduled } from '../src/ingestion/scheduled.mts';
@@ -156,6 +157,32 @@ test('operational ingestion on migrated local D1', async (t) => {
       assert.equal(await count('source_snapshots'), 0);
       assert.equal((await queryRun(runId(weather, slot)))?.outcome, 'disabled');
       assert.equal((await createScheduledHandler(runtime)({ ...event, scheduledTime: slot + 1 }, { DB: db })).calls, 0);
+    });
+
+    await t.test('acceptance smoke with a 40-second Cron offset persists one canonical set of disabled runs', async () => {
+      const smokeSlot = 1_797_001_200_000;
+      const scheduledTime = 1_797_001_240_000;
+      await reset(1_797_001_240_926);
+      const handler = createAcceptanceHandler(runtime.now, createScheduledHandler({ ...runtime, transport: null }));
+      const env = {
+        DB: db, OPEN_METEO_LIVE: 'false',
+        ACCEPTANCE_START_UTC: '2026-12-11T15:00:00Z', ACCEPTANCE_EXPIRY_UTC: '2026-12-11T15:18:00Z',
+      };
+      const shifted = { cron: policy.cron, scheduledTime };
+      const readRuns = () => db.prepare(`SELECT id, scheduled_at_ms, state, outcome, attempts, http_status, snapshot_id
+        FROM ingestion_runs ORDER BY id`).all();
+
+      await handler(shifted, env);
+      const { results } = await readRuns();
+      assert.deepEqual(results, configurations.map((configuration) => ({
+        id: runId(configuration, smokeSlot), scheduled_at_ms: smokeSlot,
+        state: 'FAILED', outcome: 'disabled', attempts: 0, http_status: null, snapshot_id: null,
+      })).sort((a, b) => a.id.localeCompare(b.id)));
+      await handler({ ...shifted, scheduledTime: scheduledTime + 1 }, env);
+      assert.deepEqual((await readRuns()).results, results);
+      assert.equal(requests, 0);
+      assert.equal(await count('source_snapshots'), 0);
+      assert.equal(await db.prepare('SELECT count(*) AS count FROM last_eligible_snapshots').first('count'), 0);
     });
 
     await t.test('expiry can consume the whole soft budget without a new initialization write', async () => {
